@@ -97,7 +97,12 @@ final class LowercaseTypeRule implements Rule
             return;
         }
 
-        [$code, $noun] = self::OWNERS[$node->kind->value];
+        $owner = self::OWNERS[$node->kind->value] ?? null;
+        if ($owner === null) {
+            return;
+        }
+
+        [$code, $noun] = $owner;
         foreach ($context->file->getDescendants($node, NodeKind::Hint) as $hint) {
             $text = $context->file->getText($hint);
             if (isset($this->types[strtolower($text)])) {

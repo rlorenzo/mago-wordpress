@@ -4,7 +4,7 @@
 [![Packagist version](https://img.shields.io/packagist/v/rlorenzo/mago-wordpress)](https://packagist.org/packages/rlorenzo/mago-wordpress)
 [![Packagist downloads](https://img.shields.io/packagist/dt/rlorenzo/mago-wordpress)](https://packagist.org/packages/rlorenzo/mago-wordpress)
 [![PHP 8.1+](https://img.shields.io/badge/php-%5E8.1-777bb4)](composer.json)
-[![Mago 1.47+](https://img.shields.io/badge/mago-%5E1.47-0f766e)](https://github.com/carthage-software/mago)
+[![Mago 1.61+](https://img.shields.io/badge/mago-%5E1.61-0f766e)](https://github.com/carthage-software/mago)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 WordPress Coding Standards for [Mago](https://github.com/carthage-software/mago). This extension

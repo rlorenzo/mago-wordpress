@@ -35,7 +35,7 @@ final class DisallowNamespaceCurlyBraceSyntaxRule implements Rule
             description: 'Reports a namespace declaration that uses the curly brace syntax.',
             defaultLevel: Level::Error,
             defaultEnabled: true,
-            targets: [NodeKind::Namespace],
+            targets: [NodeKind::Namespace_],
         );
     }
 

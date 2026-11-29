@@ -201,7 +201,7 @@ final class FileHeaderRule implements Rule
 
             $statements[] = $child;
             $inner = $file->getChildren($child)[0] ?? null;
-            if ($inner === null || $inner->kind !== NodeKind::Namespace) {
+            if ($inner === null || $inner->kind !== NodeKind::Namespace_) {
                 continue;
             }
 
@@ -223,7 +223,7 @@ final class FileHeaderRule implements Rule
                 : null;
         }
 
-        if ($inner->kind === NodeKind::Namespace) {
+        if ($inner->kind === NodeKind::Namespace_) {
             return $file->getFirstDescendant($inner, NodeKind::NamespaceImplicitBody) !== null ? 'namespace' : null;
         }
 
