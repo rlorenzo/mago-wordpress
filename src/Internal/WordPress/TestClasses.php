@@ -49,7 +49,7 @@ final class TestClasses
     public static function namespaceOf(SourceFile $file, Node $node): string
     {
         while (($node = $file->getParent($node)) !== null) {
-            if ($node->kind !== NodeKind::Namespace) {
+            if ($node->kind !== NodeKind::Namespace_) {
                 continue;
             }
 

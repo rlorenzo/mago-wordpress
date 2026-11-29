@@ -126,4 +126,4 @@ use const SomeNamespace\STYLESHEETPATH as SSP2;
 use const SomeNamespace\{STYLESHEETPATH, TEMPLATEPATH};
 
 // use_const_alias_named_after_constant_is_not_flagged
-use const ABC as STYLESHEETPATH;
+use const ABC as HEADER_IMAGE;

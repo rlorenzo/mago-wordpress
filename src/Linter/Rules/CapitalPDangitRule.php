@@ -129,7 +129,7 @@ final class CapitalPDangitRule implements Rule
             }
         }
 
-        foreach (NodeIndex::ofKind($file, $program, NodeKind::Namespace) as $node) {
+        foreach (NodeIndex::ofKind($file, $program, NodeKind::Namespace_) as $node) {
             $name = $file->getChildren($node)[1] ?? null;
             if ($name !== null && $name->kind === NodeKind::Identifier) {
                 $this->checkName($context, $name, explode('\\', $file->getText($name)), 'MisspelledNamespaceName');

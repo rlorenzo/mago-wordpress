@@ -45,7 +45,7 @@ final class OneNamespaceDeclarationPerFileRule implements Rule
     {
         $file = $context->file;
         $first = null;
-        foreach (NodeIndex::ofKind($file, $context->node, NodeKind::Namespace) as $namespace) {
+        foreach (NodeIndex::ofKind($file, $context->node, NodeKind::Namespace_) as $namespace) {
             // `namespace;` is a parse error that Mago reports itself.
             if (
                 $file->getFirstDescendant($namespace, NodeKind::Identifier) === null

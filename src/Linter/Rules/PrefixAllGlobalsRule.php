@@ -167,7 +167,7 @@ final class PrefixAllGlobalsRule implements Rule
                 NodeKind::Enum,
                 NodeKind::Constant,
                 NodeKind::FunctionCall,
-                NodeKind::Namespace,
+                NodeKind::Namespace_,
                 // Only so test classes show up in a call's ancestors.
                 NodeKind::AnonymousClass,
                 // Also gives every node its parent chain for the variable scope walks.
@@ -192,7 +192,7 @@ final class PrefixAllGlobalsRule implements Rule
             return;
         }
 
-        if ($kind === NodeKind::Namespace) {
+        if ($kind === NodeKind::Namespace_) {
             $this->checkNamespace($context);
 
             return;
@@ -618,7 +618,7 @@ final class PrefixAllGlobalsRule implements Rule
         $namespace = '';
         $classLikes = [];
         foreach ([$node, ...$file->getAncestors($node)] as $candidate) {
-            if ($candidate->kind === NodeKind::Namespace) {
+            if ($candidate->kind === NodeKind::Namespace_) {
                 $identifier = $this->declaredIdentifier($file, $candidate);
                 $namespace = $identifier === null ? '' : strtolower($file->getText($identifier));
                 break;
@@ -685,7 +685,7 @@ final class PrefixAllGlobalsRule implements Rule
     private function inNamedNamespace(SourceFile $file, Node $node): bool
     {
         while (($node = $file->getParent($node)) !== null) {
-            if ($node->kind === NodeKind::Namespace) {
+            if ($node->kind === NodeKind::Namespace_) {
                 return $this->declaredIdentifier($file, $node) !== null;
             }
         }
