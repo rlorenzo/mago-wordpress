@@ -8,8 +8,8 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 WordPress Coding Standards for [Mago](https://github.com/carthage-software/mago). This extension
-ports the WPCS lint sniffs to Mago's linter, so a plugin or theme is checked in seconds, not
-minutes.
+ports the WPCS lint sniffs to Mago's linter, so a plugin or theme lints faster than it does under
+phpcs.
 
 ## About 2× faster than phpcs on large plugins
 
