@@ -32,7 +32,7 @@ final class DisallowNamespaceWithoutNameRule implements Rule
             description: 'Reports a namespace declaration without a name (`namespace { ... }`).',
             defaultLevel: Level::Error,
             defaultEnabled: true,
-            targets: [NodeKind::Namespace],
+            targets: [NodeKind::Namespace_],
         );
     }
 

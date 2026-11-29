@@ -270,7 +270,7 @@ final class DiscouragedConstantsRule implements Rule
     private static function inNamedNamespace(SourceFile $file, Node $node): bool
     {
         foreach ($file->getAncestors($node) as $ancestor) {
-            if ($ancestor->kind !== NodeKind::Namespace) {
+            if ($ancestor->kind !== NodeKind::Namespace_) {
                 continue;
             }
 

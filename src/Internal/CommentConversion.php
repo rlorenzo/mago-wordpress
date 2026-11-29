@@ -917,7 +917,7 @@ final class CommentConversion
             $start = Shape::arrayAt($span, 'start')['line'] ?? null;
             $code = Shape::string(Shape::array($issue)['code'] ?? null);
             if ($file !== null && is_int($start) && $code !== null) {
-                $issues[$file][] = [$start + 1, $code];
+                $issues[$file][] = [$start, $code];
             }
         }
 

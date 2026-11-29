@@ -130,7 +130,7 @@ final class SelfMemberReferenceRule implements Rule
 
         $namespace = '';
         foreach ($file->getAncestors($class) as $ancestor) {
-            if ($ancestor->kind === NodeKind::Namespace) {
+            if ($ancestor->kind === NodeKind::Namespace_) {
                 $identifier = $file->getFirstDescendant($ancestor, NodeKind::Identifier);
                 $namespace = $identifier === null ? '' : $file->getText($identifier) . '\\';
                 break;

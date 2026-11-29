@@ -70,6 +70,7 @@ no-hash-emoji = { enabled = false }
 no-ini-set = { enabled = false }
 no-insecure-comparison = { enabled = false }
 no-isset = { enabled = false }
+no-legacy-constructor = { enabled = false }
 no-literal-password = { enabled = false }
 no-missing-format-argument = { enabled = false }
 no-multi-assignments = { enabled = false }
@@ -100,11 +101,13 @@ no-shorthand-ternary = { enabled = false }
 no-sprintf-concat = { enabled = false }
 no-trailing-space = { enabled = false }
 no-underscore-class = { enabled = false }
+no-unused-return-value = { enabled = false }
 no-void-reference-return = { enabled = false }
 optional-param-order = { enabled = false }
 prefer-arrow-function = { enabled = false }
 prefer-early-continue = { enabled = false }
 prefer-first-class-callable = { enabled = false }
+prefer-null-coalescing-assignment = { enabled = false }
 prefer-static-closure = { enabled = false }
 prefer-while-loop = { enabled = false }
 readable-literal = { enabled = false }
