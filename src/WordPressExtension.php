@@ -6,6 +6,7 @@ namespace Rlorenzo\MagoWordPress;
 
 use Mago\Sdk\Extension;
 use Mago\Sdk\Linter\Rule;
+use Rlorenzo\MagoWordPress\Analyzer\WordPressPlugin;
 use Rlorenzo\MagoWordPress\Internal\CommentConversion;
 use Rlorenzo\MagoWordPress\Internal\LeveledRule;
 use Rlorenzo\MagoWordPress\Internal\Report;
@@ -450,6 +451,7 @@ final class WordPressExtension
                     'Reads of $_GET and $_REQUEST without a nonce check (WPCS Recommended, a warning); $_POST and $_FILES stay with wordpress/nonce-verification.',
                 ),
             ]),
+            analyzerPlugins: [new WordPressPlugin()],
         );
     }
 

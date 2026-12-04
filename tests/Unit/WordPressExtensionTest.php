@@ -20,6 +20,7 @@ use Mago\Sdk\Syntax\SourceFile;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionProperty;
+use Rlorenzo\MagoWordPress\Analyzer\WordPressPlugin;
 use Rlorenzo\MagoWordPress\Internal\Report;
 use Rlorenzo\MagoWordPress\Internal\SplitRule;
 use Rlorenzo\MagoWordPress\Settings;
@@ -45,7 +46,8 @@ final class WordPressExtensionTest extends TestCase
         self::assertSame('rlorenzo/mago-wordpress', $extension->identifier);
         self::assertSame('WordPress', $extension->name);
         self::assertSame('1.7.0', $extension->version);
-        self::assertCount(0, $extension->analyzerPlugins);
+        self::assertCount(1, $extension->analyzerPlugins);
+        self::assertInstanceOf(WordPressPlugin::class, $extension->analyzerPlugins[0]);
         self::assertNull($extension->workerReducer);
     }
 

@@ -102,6 +102,27 @@ editor's Mago format-on-save) on WordPress code: `mago-wordpress format` runs it
 that restore WordPress's layout, and leaves a file as it was if formatting would raise the number of findings of any rule.
 See [Formatting](docs/formatting.md).
 
+## Static analysis
+
+`mago analyze` gets the WordPress functions and classes from
+[php-stubs/wordpress-stubs](https://github.com/php-stubs/wordpress-stubs) and the constants WordPress
+defines at runtime (`ABSPATH`, `WP_DEBUG`, `HOUR_IN_SECONDS`, `ARRAY_A`, ...), with no `includes` entry:
+the extension's analyzer plugin adds them. `WP_DEBUG` and the other constants a site configures are
+typed `bool`/`string`/`int`, not their example values.
+
+Coming from PHPStan, also extend `wordpress-analyzer.mago.toml`. It ignores what PHPStan reports only at
+level 7 and above (`mixed`, nullable and partly wrong union types), grouped by level so you can tighten it:
+
+```toml
+extends = [
+    "vendor/rlorenzo/mago-wordpress/wordpress.mago.toml",
+    "vendor/rlorenzo/mago-wordpress/wordpress-analyzer.mago.toml",
+]
+```
+
+The rest of szepeviktor/phpstan-wordpress (hook callback and hook docblock checks, `apply_filters()`
+typing, its return type extensions) is not ported yet.
+
 ## Docs
 
 - [Rules](docs/rules.md): every rule with its level and autofix.
