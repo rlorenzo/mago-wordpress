@@ -32,6 +32,6 @@ function fixture_loose() {
 function fixture_doc() {
 	// @mago-expect lint:generic/precision-alignment
 	$text = <<<EOT
-	text
+  text
   EOT;
 }

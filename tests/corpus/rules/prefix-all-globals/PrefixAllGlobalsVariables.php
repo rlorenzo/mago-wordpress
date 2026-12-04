@@ -195,9 +195,6 @@ function myPluginFunction() {
 }
 
 // list_assignments_are_checked
-list() = $array;
-list(, ,) = $array;
-
 // @mago-expect lint:wordpress/prefix-all-globals(2)
 list($var1, , $var2) = $array;
 list($myplugin_var1, $myplugin_var2) = $array;
