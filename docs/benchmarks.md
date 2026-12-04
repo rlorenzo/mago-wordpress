@@ -60,23 +60,26 @@ average 5–10.
 
 | Codebase | phpcs + PHPStan | `mago lint` + `mago analyze` | Speed-up |
 |:---|---:|---:|---:|
-| WooCommerce | 50.88 s | 16.79 s | 3.0× |
-| WordPress core | 37.15 s | 18.30 s | 2.0× |
-| Elementor | 20.04 s | 6.35 s | 3.2× |
-| Google Site Kit | 25.38 s | 8.02 s | 3.2× |
-| Yoast SEO | 16.16 s | 5.09 s | 3.2× |
-| WPForms Lite | 19.32 s | 6.88 s | 2.8× |
-| LiteSpeed Cache | 6.92 s | 2.78 s | 2.5× |
-| WP Mail SMTP | 6.18 s | 2.25 s | 2.7× |
-| All-in-One WP Migration | 4.13 s | 1.23 s | 3.4× |
-| Contact Form 7 | 4.29 s | 1.37 s | 3.1× |
-| Akismet | 3.43 s | 0.90 s | 3.8× |
-| **Total** | **193.88 s** | **69.96 s** | **2.8×** |
+| WooCommerce | 57.89 s | 14.65 s | 4.0× |
+| WordPress core | 36.40 s | 15.78 s | 2.3× |
+| Elementor | 21.95 s | 6.04 s | 3.6× |
+| Google Site Kit | 24.74 s | 5.95 s | 4.2× |
+| Yoast SEO | 19.56 s | 4.27 s | 4.6× |
+| WPForms Lite | 17.69 s | 6.05 s | 2.9× |
+| LiteSpeed Cache | 6.52 s | 2.74 s | 2.4× |
+| WP Mail SMTP | 5.66 s | 2.13 s | 2.7× |
+| All-in-One WP Migration | 4.03 s | 1.23 s | 3.3× |
+| Contact Form 7 | 4.08 s | 1.30 s | 3.1× |
+| Akismet | 3.38 s | 0.90 s | 3.8× |
+| **Total** | **201.90 s** | **61.04 s** | **3.3×** |
 
-`mago analyze` alone takes 11.45 s across all eleven codebases; PHPStan takes 94.22 s. About a third of
+`mago analyze` alone takes 9.14 s across all eleven codebases; PHPStan takes 82.37 s. About a third of
 the analyze time is the hook callback check, which the worker runs on every function call.
 
-The two analyzers don't report the same things. Mago flags 38–86 % of the lines PHPStan flags (76 %
-on WooCommerce) and reports more overall. Treat it as a replacement that needs its own baseline, not
+The two analyzers don't report the same things. Across the eleven codebases PHPStan reports 25,784
+issues and mago 29,265; mago flags 62 % of the lines PHPStan flags (33–86 % per codebase, 73 % on
+WooCommerce), and PHPStan flags 55 % of mago's. Most of what only PHPStan reports is its own noise or
+the same issue on another line (a constant `define()`d inside a function, a class missing from an
+excluded `vendor/` reported on both its docblock and its use). Treat it as a replacement that needs its own baseline, not
 a drop-in with the same findings. Per-codebase counts and the top codes on the lines only one of them
 flags are in [`bench/results/2026-12-04-bakeoff.md`](../bench/results/2026-12-04-bakeoff.md).

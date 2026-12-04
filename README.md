@@ -20,7 +20,7 @@ phpcs.
 
 1.8× faster overall on the top 10 WordPress.org plugins plus WordPress core: about 2–2.7× on the large plugins, about even on the small ones. Method and numbers:
 [Benchmarks](docs/benchmarks.md). With static analysis added (phpcs + PHPStan level 5 vs `mago lint` +
-`mago analyze`), the same codebases run 2.8× faster.
+`mago analyze`), the same codebases run 3.3× faster.
 
 ## Install
 
