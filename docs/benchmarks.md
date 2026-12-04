@@ -47,3 +47,36 @@ Full output, per-codebase mago issue counts by rule and exact reproduction comma
 [`bench/results/2026-10-20-bakeoff.md`](../bench/results/2026-10-20-bakeoff.md). Every rule PR
 re-runs the bake-off (`bench/bakeoff.sh`) and commits the per-rule counts next to it; the newest
 `*-bakeoff.md` in [`bench/results/`](../bench/results/) has the current counts.
+
+## With static analysis: phpcs + PHPStan vs `mago lint` + `mago analyze`
+
+Projects that replace phpcs often run PHPStan too, so the bake-off also times PHPStan level 5
+with [szepeviktor/phpstan-wordpress](https://github.com/szepeviktor/phpstan-wordpress) against
+`mago analyze` with this package's analyzer plugin and `wordpress-analyzer.mago.toml` (the preset tuned
+to roughly PHPStan level 5). PHPStan runs with `treatPhpDocTypesAsCertain: false`, as WordPress core
+configures it, and its result cache is cleared before every run, since Mago keeps none. Measured
+2026-12-04: Mago 1.63.0, PHPStan 2.4.0, PHP 8.4.28, same codebases (core is a newer trunk), load
+average 5–10.
+
+| Codebase | phpcs + PHPStan | `mago lint` + `mago analyze` | Speed-up |
+|:---|---:|---:|---:|
+| WooCommerce | 50.88 s | 16.79 s | 3.0× |
+| WordPress core | 37.15 s | 18.30 s | 2.0× |
+| Elementor | 20.04 s | 6.35 s | 3.2× |
+| Google Site Kit | 25.38 s | 8.02 s | 3.2× |
+| Yoast SEO | 16.16 s | 5.09 s | 3.2× |
+| WPForms Lite | 19.32 s | 6.88 s | 2.8× |
+| LiteSpeed Cache | 6.92 s | 2.78 s | 2.5× |
+| WP Mail SMTP | 6.18 s | 2.25 s | 2.7× |
+| All-in-One WP Migration | 4.13 s | 1.23 s | 3.4× |
+| Contact Form 7 | 4.29 s | 1.37 s | 3.1× |
+| Akismet | 3.43 s | 0.90 s | 3.8× |
+| **Total** | **193.88 s** | **69.96 s** | **2.8×** |
+
+`mago analyze` alone takes 11.45 s across all eleven codebases; PHPStan takes 94.22 s. About a third of
+the analyze time is the hook callback check, which the worker runs on every function call.
+
+The two analyzers don't report the same things. Mago flags 38–86 % of the lines PHPStan flags (76 %
+on WooCommerce) and reports more overall. Treat it as a replacement that needs its own baseline, not
+a drop-in with the same findings. Per-codebase counts and the top codes on the lines only one of them
+flags are in [`bench/results/2026-12-04-bakeoff.md`](../bench/results/2026-12-04-bakeoff.md).
