@@ -9,8 +9,8 @@
 # The WordPress analyzer plugin (stubs and runtime constants) runs without this file; this file only
 # sets strictness. Mago's analyzer reports by default what PHPStan reports only at level 7 and up,
 # so on untyped WordPress code it starts with thousands of `mixed` issues. The ignore list below
-# brings it to roughly PHPStan level 5. Each group is one PHPStan level: delete a group to report
-# what that level reports. `mago analyze --skip-ignores` shows everything the list hides.
+# brings it to roughly PHPStan level 5. Each group but the last is one PHPStan level: delete a group
+# to report what that level reports. `mago analyze --skip-ignores` shows everything the list hides.
 
 [analyzer]
 ignore = [
@@ -61,4 +61,12 @@ ignore = [
     "possibly-invalid-property-write",
     "possibly-non-existent-method",
     "possibly-non-existent-property",
+
+    # Not a PHPStan level: PHPStan's `treatPhpDocTypesAsCertain: false`, as WordPress core sets it ("If
+    # it's not enforced by PHP we can't assume users are passing valid values"). WordPress documents
+    # parameter types in docblocks and keeps native type declarations off any function plugins can
+    # override, so its code guards against other types (`if ( ! is_array( $args ) )`). These codes treat
+    # the docblock type as certain and report the guard as redundant or impossible.
+    "docblock-type-contradiction",
+    "redundant-condition-given-docblock-type",
 ]
