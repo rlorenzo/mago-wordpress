@@ -21,7 +21,8 @@ format:
 format-check:
     {{mago}} --config mago.toml format --check
 
-# Starts a real worker and checks the inline `@mago-expect` annotations under tests/corpus/rules.
+# Starts a real worker and checks the inline `@mago-expect` annotations under tests/corpus/rules
+# (lint) and tests/corpus/analyzer (the analyzer plugin).
 # Each rule is linted alone (`--only`) against its own fixture directory, so a rule with global
 # reach cannot fire on another rule's fixtures. The first step pins the registered rule codes to
 # tests/corpus/expected-rules.txt, because `--only` silently drops expectations for a rule that
@@ -30,6 +31,7 @@ format-check:
 test-corpus:
     {{mago}} --workspace tests/corpus extension list --json | php tests/check-registered-rules.php
     for code in $(cat tests/corpus/expected-rules.txt); do dir="rules/${code#wordpress/}"; test -d "tests/corpus/$dir" || { echo "missing fixture directory tests/corpus/$dir" >&2; exit 1; }; {{mago}} --workspace tests/corpus lint --only "$code" "$dir" || exit 1; done
+    {{mago}} --workspace tests/corpus analyze analyzer
 
 # wordpress.mago.toml's core rule switches and the wordpress-core/-extra presets must be what
 # bin/generate-presets.php derives from SniffMap and the installed Mago's default rules.

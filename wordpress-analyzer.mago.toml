@@ -1,0 +1,63 @@
+# Optional `mago analyze` preset for projects moving from PHPStan + szepeviktor/phpstan-wordpress.
+# Extend it next to the lint preset:
+#
+#     extends = [
+#         "vendor/rlorenzo/mago-wordpress/wordpress.mago.toml",
+#         "vendor/rlorenzo/mago-wordpress/wordpress-analyzer.mago.toml",
+#     ]
+#
+# The WordPress analyzer plugin (stubs and runtime constants) runs without this file; this file only
+# sets strictness. Mago's analyzer reports by default what PHPStan reports only at level 7 and up,
+# so on untyped WordPress code it starts with thousands of `mixed` issues. The ignore list below
+# brings it to roughly PHPStan level 5. Each group is one PHPStan level: delete a group to report
+# what that level reports. `mago analyze --skip-ignores` shows everything the list hides.
+
+[analyzer]
+ignore = [
+    # PHPStan levels 9-10 (explicit and implicit mixed).
+    "mixed-argument",
+    "mixed-array-access",
+    "mixed-array-assignment",
+    "mixed-array-index",
+    "mixed-assignment",
+    "mixed-clone",
+    "mixed-destructuring-shape",
+    "mixed-method-access",
+    "mixed-operand",
+    "mixed-property-access",
+    "mixed-property-type-coercion",
+    "mixed-return-statement",
+    { code = "invalid-iterator", pattern = "type `(truthy-)?mixed`" },
+    { code = "invalid-type-cast", pattern = "Casting `mixed`" },
+    { code = "less-specific-argument", pattern = "mixed" },
+    { code = "less-specific-nested-argument-type", pattern = "mixed" },
+    { code = "less-specific-nested-return-statement", pattern = "mixed" },
+    { code = "less-specific-return-statement", pattern = "mixed" },
+
+    # PHPStan level 8 (nullable types).
+    "nullable-return-statement",
+    "possible-method-access-on-null",
+    "possibly-null-argument",
+    "possibly-null-array-access",
+    "possibly-null-array-index",
+    "possibly-null-destructuring-source",
+    "possibly-null-iterator",
+    "possibly-null-operand",
+    "possibly-null-property-access",
+
+    # PHPStan level 7 (union types that are only partly wrong).
+    "falsable-return-statement",
+    "possibly-false-argument",
+    "possibly-false-array-access",
+    "possibly-false-array-index",
+    "possibly-false-iterator",
+    "possibly-false-operand",
+    "possibly-invalid-argument",
+    "possibly-invalid-array-access",
+    "possibly-invalid-clone",
+    "possibly-invalid-iterator",
+    "possibly-invalid-operand",
+    "possibly-invalid-property-write",
+    "possibly-non-existent-method",
+    "possibly-non-existent-property",
+]

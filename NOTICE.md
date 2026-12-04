@@ -6,3 +6,7 @@ with the namespace changed and Drupal-specific behavior removed.
 
 Function and constant lists in `src/Internal/WordPress/` are derived from
 [WordPress Coding Standards](https://github.com/WordPress/WordPress-Coding-Standards) (MIT License).
+
+`resources/stubs/wordpress-constants.php` is adapted from the `bootstrap.php` of
+[szepeviktor/phpstan-wordpress](https://github.com/szepeviktor/phpstan-wordpress) (MIT License), with the
+site-configured constants given non-literal values.

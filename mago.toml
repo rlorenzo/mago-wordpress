@@ -4,3 +4,5 @@ php-version = "8.1"
 [source]
 paths = ["src", "tests/Unit", "resources"]
 includes = ["vendor"]
+# A stub the analyzer plugin loads; it reads like WordPress, not like this package.
+excludes = ["resources/stubs"]

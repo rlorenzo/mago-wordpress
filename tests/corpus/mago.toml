@@ -11,3 +11,7 @@ minimum-fail-level = "note"
 [extension-hosts.wordpress]
 command = ["php", "../../resources/worker.php"]
 workers = 1
+
+[analyzer]
+# Analyzer fixtures live in analyzer/; any issue without a `@mago-expect analysis:` fails the run.
+minimum-fail-level = "note"
