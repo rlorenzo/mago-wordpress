@@ -117,7 +117,8 @@ filter callback returns a value.
 
 Coming from PHPStan, also extend `wordpress-analyzer.mago.toml`. It ignores what PHPStan reports only at
 level 7 and above (`mixed`, nullable and partly wrong union types), grouped by level so you can tighten it,
-and the checks that trust docblock types, as WordPress core's own PHPStan setup does:
+the checks that trust docblock types (as WordPress core's own PHPStan setup does), and the checks PHPStan
+doesn't make at all:
 
 ```toml
 extends = [
