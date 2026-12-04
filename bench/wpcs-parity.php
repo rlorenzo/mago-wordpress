@@ -37,6 +37,14 @@ namespace PHP_CodeSniffer\Tests\Standards {
     abstract class AbstractSniffTestCase extends AbstractSniffUnitTest {}
 }
 
+namespace PHP_CodeSniffer {
+    // Some PHPCSExtra 1.5 tests pick their expected lines by phpcs version.
+    final class Config
+    {
+        public const VERSION = '3.13.6';
+    }
+}
+
 namespace PHPCSUtils\BackCompat {
     final class Helper
     {
@@ -429,8 +437,8 @@ namespace {
 
             foreach ($issue['annotations'] ?? [] as $annotation) {
                 if (($annotation['kind'] ?? '') === 'Primary') {
-                    // Mago's JSON report counts lines from 0.
-                    $spans[] = [(int) $annotation['span']['start']['line'] + 1, (int) $annotation['span']['end']['line'] + 1];
+                    // Mago's JSON report counts lines from 1 (since 1.61).
+                    $spans[] = [(int) $annotation['span']['start']['line'], (int) $annotation['span']['end']['line']];
                     break;
                 }
             }

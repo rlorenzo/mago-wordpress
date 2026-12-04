@@ -17,6 +17,16 @@ files 2 and 3, which depend on test-only sniff groups, are skipped.
 
 Snapshots below are newest first; the top table is the current state.
 
+Mago 1.63.0, 2026-12-03 (WPCS 3.4.1, phpcs 3.13.6, PHPCSExtra 1.5.1; same result on Mago 1.61.0): the
+WordPress rows now include the 47 layout, spacing and indentation sniffs ported in 1.6.0, so 2,603 of
+2,674 expected lines match (97 %) with 101 extra reports. 52 of the 71 misses and 89 of the extras are
+in test regions that set a sniff property this package has no setting for (`MultipleStatementAlignment`'s
+`exact`/`maxColumn`/`alignMultilineItems`, `ArrayDeclarationSpacing`'s single-item options,
+`ControlStructureSpacing`'s `blank_line_check`, `ObjectOperatorSpacing`'s `ignoreNewlines`). The other 19
+misses are the ones listed under the 2026-10-11 snapshot. The generic rows total 2,748 of 3,280 (84 %) with 262 extras, over many more
+sniffs than before. Mago 1.61 reports JSON line numbers from 1, so the harness no longer adds one; the
+2026-10 snapshots were taken with the old offset and stay valid.
+
 Mago 1.51.0, 2026-10-15: `UnnecessaryStringConcat`, `DisallowShortArraySyntax`, `DisallowShortTernary`,
 `UnnecessaryFinalModifier` and `ForLoopShouldBeWhileLoop` now run through this package's `generic/*` rules instead
 of Mago's `no-redundant-string-concat`, `array-style`, `no-shorthand-ternary`, `no-redundant-final` and
@@ -68,6 +78,10 @@ has no group setting (DevelopmentFunctions), and PrefixAllGlobals's documented c
 
 | WPCS sniff | Files | Expected lines | Matched | Missed | Extra | Recall | Notes |
 |:---|---:|---:|---:|---:|---:|---:|:---|
+| `WordPress.Arrays.ArrayDeclarationSpacing` | 3 | 39 | 33 | 6 | 0 | 85% | ArrayDeclarationSpacingUnitTest.1.inc: no setting for phpcs:set allow_single_item_single_line_associative_arrays, allow_single_item_single_line_explicit_key_arrays; ArrayDeclarationSpacingUnitTest.2.inc: no setting for phpcs:set allow_single_item_single_line_associative_arrays, allow_single_item_single_line_explicit_key_arrays |
+| `WordPress.Arrays.ArrayIndentation` | 2 | 192 | 192 | 0 | 0 | 100% | ArrayIndentationUnitTest.2.inc: no setting for phpcs:set tabIndent |
+| `WordPress.Arrays.ArrayKeySpacingRestrictions` | 1 | 31 | 31 | 0 | 0 | 100% |  |
+| `WordPress.Arrays.MultipleStatementAlignment` | 2 | 202 | 164 | 38 | 89 | 81% | MultipleStatementAlignmentUnitTest.1.inc: no setting for phpcs:set exact, ignoreNewlines, maxColumn, alignMultilineItems; MultipleStatementAlignmentUnitTest.2.inc: no setting for phpcs:set exact, ignoreNewlines, maxColumn, alignMultilineItems |
 | `WordPress.CodeAnalysis.AssignmentInTernaryCondition` | 1 | 11 | 11 | 0 | 0 | 100% |  |
 | `WordPress.CodeAnalysis.EscapedNotTranslated` | 1 | 4 | 4 | 0 | 0 | 100% |  |
 | `WordPress.DateTime.CurrentTimeTimestamp` | 1 | 10 | 10 | 0 | 0 | 100% |  |
@@ -99,6 +113,9 @@ has no group setting (DevelopmentFunctions), and PrefixAllGlobals's documented c
 | `WordPress.Security.PluginMenuSlug` | 1 | 5 | 5 | 0 | 0 | 100% |  |
 | `WordPress.Security.SafeRedirect` | 1 | 4 | 4 | 0 | 0 | 100% |  |
 | `WordPress.Security.ValidatedSanitizedInput` | 5 | 106 | 106 | 0 | 0 | 100% | ValidatedSanitizedInputUnitTest.1.inc: 5 phpcs:set directive(s), honoured by region |
+| `WordPress.WhiteSpace.CastStructureSpacing` | 1 | 7 | 7 | 0 | 0 | 100% |  |
+| `WordPress.WhiteSpace.ControlStructureSpacing` | 2 | 29 | 23 | 6 | 0 | 79% | ControlStructureSpacingUnitTest.1.inc: no setting for phpcs:set blank_line_check; ControlStructureSpacingUnitTest.2.inc: no setting for phpcs:set blank_line_check |
+| `WordPress.WhiteSpace.OperatorSpacing` | 1 | 12 | 12 | 0 | 0 | 100% |  |
 | `WordPress.WP.AlternativeFunctions` | 1 | 62 | 62 | 0 | 0 | 100% | AlternativeFunctionsUnitTest.inc: 10 phpcs:set directive(s), honoured by region |
 | `WordPress.WP.Capabilities` | 5 | 48 | 37 | 11 | 0 | 77% | CapabilitiesUnitTest.1.inc: 4 phpcs:set directive(s), honoured by region |
 | `WordPress.WP.CapitalPDangit` | 2 | 32 | 32 | 0 | 0 | 100% |  |
@@ -113,11 +130,11 @@ has no group setting (DevelopmentFunctions), and PrefixAllGlobals's documented c
 | `WordPress.WP.EnqueuedResourceParameters` | 2 | 30 | 29 | 1 | 0 | 97% |  |
 | `WordPress.WP.EnqueuedResources` | 2 | 28 | 28 | 0 | 0 | 100% |  |
 | `WordPress.WP.GetMetaSingle` | 1 | 12 | 12 | 0 | 0 | 100% |  |
-| `WordPress.WP.GlobalVariablesOverride` | 8 | 43 | 43 | 0 | 2 | 100% | GlobalVariablesOverrideUnitTest.1.inc: 2 phpcs:set directive(s), honoured by region; GlobalVariablesOverrideUnitTest.3.inc: 2 phpcs:set directive(s), honoured by region; GlobalVariablesOverrideUnitTest.4.inc: 2 phpcs:set directive(s), honoured by region; GlobalVariablesOverrideUnitTest.6.inc: 2 phpcs:set directive(s), honoured by region |
+| `WordPress.WP.GlobalVariablesOverride` | 8 | 43 | 43 | 0 | 3 | 100% | GlobalVariablesOverrideUnitTest.1.inc: 2 phpcs:set directive(s), honoured by region; GlobalVariablesOverrideUnitTest.3.inc: 2 phpcs:set directive(s), honoured by region; GlobalVariablesOverrideUnitTest.4.inc: 2 phpcs:set directive(s), honoured by region; GlobalVariablesOverrideUnitTest.6.inc: 2 phpcs:set directive(s), honoured by region |
 | `WordPress.WP.I18n` | 3 | 149 | 149 | 0 | 0 | 100% | I18nUnitTest.1.inc: 8 phpcs:set directive(s), honoured by region; I18nUnitTest.2.inc: 2 phpcs:set directive(s), honoured by region |
 | `WordPress.WP.PostsPerPage` | 1 | 26 | 26 | 0 | 0 | 100% | PostsPerPageUnitTest.inc: 5 phpcs:set directive(s), honoured by region |
 | `Generic.CodeAnalysis.AssignmentInCondition` | 6 | 34 | 34 | 0 | 0 | 100% |  |
-| `Generic.CodeAnalysis.EmptyPHPStatement` | 2 | 25 | 19 | 6 | 1 | 76% |  |
+| `Generic.CodeAnalysis.EmptyPHPStatement` | 2 | 25 | 25 | 0 | 1 | 100% |  |
 | `Generic.CodeAnalysis.EmptyStatement` | 1 | 14 | 14 | 0 | 0 | 100% |  |
 | `Generic.CodeAnalysis.ForLoopShouldBeWhileLoop` | 3 | 3 | 3 | 0 | 0 | 100% |  |
 | `Generic.CodeAnalysis.ForLoopWithTestFunctionCall` | 3 | 14 | 14 | 0 | 0 | 100% |  |
@@ -129,18 +146,28 @@ has no group setting (DevelopmentFunctions), and PrefixAllGlobals's documented c
 | `Generic.ControlStructures.InlineControlStructure` | 7 | 46 | 46 | 0 | 0 | 100% |  |
 | `Generic.Files.ByteOrderMark` | 5 | 3 | 3 | 0 | 0 | 100% |  |
 | `Generic.Files.OneObjectStructurePerFile` | 1 | 5 | 5 | 0 | 0 | 100% |  |
+| `Generic.Formatting.SpaceAfterCast` | 2 | 41 | 39 | 2 | 5 | 95% | SpaceAfterCastUnitTest.1.inc: no setting for phpcs:set ignoreNewlines, spacing |
 | `Generic.NamingConventions.UpperCaseConstantName` | 5 | 13 | 13 | 0 | 0 | 100% |  |
+| `Generic.Formatting.MultipleStatementAlignment` | 1 | 76 | 66 | 10 | 13 | 87% | MultipleStatementAlignmentUnitTest.inc: no setting for phpcs:set maxPadding, alignAtEnd |
 | `Generic.PHP.BacktickOperator` | 1 | 1 | 1 | 0 | 0 | 100% |  |
+| `Generic.PHP.DeprecatedFunctions` | 1 | 1 | 1 | 0 | 0 | 100% |  |
 | `Generic.PHP.DisallowAlternativePHPTags` | 3 | 12 | 12 | 0 | 0 | 100% |  |
-| `Generic.PHP.DisallowShortOpenTag` | 5 | 12 | 8 | 4 | 2 | 67% |  |
+| `Generic.PHP.DisallowShortOpenTag` | 5 | 12 | 12 | 0 | 2 | 100% |  |
 | `Generic.PHP.DiscourageGoto` | 1 | 4 | 4 | 0 | 0 | 100% |  |
 | `Generic.PHP.ForbiddenFunctions` | 1 | 4 | 4 | 0 | 0 | 100% |  |
-| `Generic.PHP.LowerCaseConstant` | 2 | 38 | 35 | 3 | 12 | 92% |  |
+| `Generic.PHP.LowerCaseConstant` | 2 | 38 | 38 | 0 | 0 | 100% |  |
 | `Generic.PHP.LowerCaseKeyword` | 1 | 29 | 27 | 2 | 2 | 93% |  |
-| `Generic.PHP.LowerCaseType` | 1 | 63 | 42 | 21 | 0 | 67% |  |
+| `Generic.PHP.LowerCaseType` | 1 | 63 | 62 | 1 | 0 | 98% |  |
 | `Generic.Strings.UnnecessaryHeredoc` | 3 | 4 | 4 | 0 | 0 | 100% |  |
-| `Generic.Strings.UnnecessaryStringConcat` | 2 | 7 | 7 | 0 | 1 | 100% | UnnecessaryStringConcatUnitTest.1.inc: no setting for phpcs:set allowMultiline, error (the extra line is that region) |
+| `Generic.Strings.UnnecessaryStringConcat` | 2 | 7 | 5 | 2 | 0 | 71% | UnnecessaryStringConcatUnitTest.1.inc: no setting for phpcs:set allowMultiline, error |
 | `Generic.VersionControl.GitMergeConflict` | 7 | 64 | 64 | 0 | 0 | 100% |  |
+| `Generic.WhiteSpace.ArbitraryParenthesesSpacing` | 2 | 35 | 19 | 16 | 8 | 54% | ArbitraryParenthesesSpacingUnitTest.1.inc: no setting for phpcs:set spacing, ignoreNewlines |
+| `Generic.WhiteSpace.HereNowdocIdentifierSpacing` | 1 | 4 | 4 | 0 | 0 | 100% |  |
+| `Generic.WhiteSpace.IncrementDecrementSpacing` | 1 | 18 | 18 | 0 | 0 | 100% |  |
+| `Generic.WhiteSpace.LanguageConstructSpacing` | 2 | 40 | 40 | 0 | 0 | 100% |  |
+| `NormalizedArrays.Arrays.ArrayBraceSpacing` | 1 | 46 | 26 | 20 | 47 | 57% | ArrayBraceSpacingUnitTest.inc: no setting for phpcs:set keywordSpacing, spacesWhenEmpty, spacesSingleLine, spacesMultiLine |
+| `NormalizedArrays.Arrays.CommaAfterLast` | 2 | 25 | 14 | 11 | 11 | 56% | CommaAfterLastUnitTest.1.inc: no setting for phpcs:set singleLine, multiLine |
+| `PEAR.Functions.FunctionCallSignature` | 1 | 85 | 83 | 2 | 30 | 98% | FunctionCallSignatureUnitTest.inc: no setting for phpcs:set allowMultipleArguments, requiredSpacesAfterOpen, requiredSpacesBeforeClose |
 | `PEAR.NamingConventions.ValidClassName` | 1 | 24 | 24 | 0 | 0 | 100% |  |
 | `PSR2.Classes.PropertyDeclaration` | 1 | 53 | 53 | 0 | 0 | 100% |  |
 | `PSR2.ControlStructures.ElseIfDeclaration` | 1 | 2 | 2 | 0 | 0 | 100% |  |
@@ -148,6 +175,17 @@ has no group setting (DevelopmentFunctions), and PrefixAllGlobals's documented c
 | `PSR2.Files.ClosingTag` | 7 | 5 | 5 | 0 | 0 | 100% |  |
 | `PSR2.Methods.MethodDeclaration` | 1 | 20 | 20 | 0 | 0 | 100% |  |
 | `Squiz.Classes.SelfMemberReference` | 1 | 17 | 16 | 1 | 0 | 94% |  |
+| `Generic.Commenting.DocComment` | 2 | 49 | 24 | 25 | 0 | 49% |  |
+| `Squiz.Commenting.BlockComment` | 1 | 38 | 16 | 22 | 0 | 42% |  |
+| `Squiz.Commenting.ClassComment` | 1 | 11 | 2 | 9 | 0 | 18% |  |
+| `Squiz.Commenting.ClosingDeclarationComment` | 5 | 21 | 10 | 11 | 0 | 48% |  |
+| `Squiz.Commenting.DocCommentAlignment` | 1 | 36 | 34 | 2 | 0 | 94% |  |
+| `Squiz.Commenting.EmptyCatchComment` | 1 | 6 | 6 | 0 | 0 | 100% |  |
+| `Squiz.Commenting.FileComment` | 10 | 15 | 12 | 3 | 0 | 80% |  |
+| `Squiz.Commenting.FunctionComment` | 1 | 131 | 35 | 96 | 0 | 27% | FunctionCommentUnitTest.inc: no setting for phpcs:set skipIfInheritdoc, specialMethods |
+| `Squiz.Commenting.FunctionCommentThrowTag` | 1 | 13 | 12 | 1 | 0 | 92% |  |
+| `Squiz.Commenting.InlineComment` | 1 | 18 | 15 | 3 | 0 | 83% |  |
+| `Squiz.Commenting.VariableComment` | 1 | 35 | 6 | 29 | 0 | 17% |  |
 | `Squiz.ControlStructures.ControlSignature` | 2 | 48 | 14 | 34 | 0 | 29% | ControlSignatureUnitTest.1.inc: no setting for phpcs:set requiredSpacesBeforeColon |
 | `Squiz.Operators.IncrementDecrementUsage` | 1 | 19 | 19 | 0 | 0 | 100% |  |
 | `Squiz.Operators.ValidLogicalOperators` | 1 | 3 | 3 | 0 | 0 | 100% |  |
@@ -156,8 +194,12 @@ has no group setting (DevelopmentFunctions), and PrefixAllGlobals's documented c
 | `Squiz.PHP.Eval` | 1 | 2 | 2 | 0 | 0 | 100% |  |
 | `Squiz.PHP.NonExecutableCode` | 4 | 57 | 57 | 0 | 1 | 100% |  |
 | `Squiz.Scope.MethodScope` | 1 | 4 | 4 | 0 | 0 | 100% |  |
+| `Squiz.Strings.ConcatenationSpacing` | 1 | 17 | 9 | 8 | 2 | 53% | ConcatenationSpacingUnitTest.inc: no setting for phpcs:set spacing, ignoreNewlines |
 | `Squiz.Strings.DoubleQuoteUsage` | 1 | 13 | 7 | 6 | 0 | 54% |  |
+| `Squiz.WhiteSpace.SemicolonSpacing` | 1 | 12 | 12 | 0 | 0 | 100% |  |
 | `Universal.Arrays.DisallowShortArraySyntax` | 1 | 6 | 6 | 0 | 0 | 100% |  |
+| `Universal.Arrays.DuplicateArrayKey` | 1 | 85 | 85 | 0 | 0 | 100% |  |
+| `Universal.CodeAnalysis.ConstructorDestructorReturn` | 5 | 24 | 24 | 0 | 2 | 100% |  |
 | `Universal.CodeAnalysis.ForeachUniqueAssignment` | 1 | 8 | 8 | 0 | 0 | 100% |  |
 | `Universal.CodeAnalysis.NoDoubleNegative` | 1 | 41 | 40 | 1 | 0 | 98% |  |
 | `Universal.CodeAnalysis.NoEchoSprintf` | 5 | 6 | 6 | 0 | 0 | 100% |  |
@@ -172,6 +214,17 @@ has no group setting (DevelopmentFunctions), and PrefixAllGlobals's documented c
 | `Squiz.PHP.CommentedOutCode` | 1 | 12 | 11 | 1 | 0 | 92% |  |
 | `Modernize.FunctionCalls.Dirname` | 5 | 34 | 18 | 16 | 1 | 53% |  |
 | `Universal.UseStatements.NoLeadingBackslash` | 6 | 11 | 11 | 0 | 0 | 100% |  |
+| `Universal.WhiteSpace.CommaSpacing` | 9 | 102 | 58 | 44 | 4 | 57% |  |
+| `Universal.WhiteSpace.DisallowInlineTabs` | 6 | 65 | 65 | 0 | 0 | 100% |  |
+| `Generic.WhiteSpace.DisallowSpaceIndent` | 4 | 79 | 79 | 0 | 0 | 100% |  |
+| `Universal.WhiteSpace.PrecisionAlignment` | 21 | 143 | 130 | 13 | 66 | 91% | PrecisionAlignmentUnitTest.12.inc: no setting for phpcs:set ignoreBlankLines; PrecisionAlignmentUnitTest.13.inc: no setting for phpcs:set ignoreBlankLines; PrecisionAlignmentUnitTest.14.inc: no setting for phpcs:set ignoreAlignmentBefore; PrecisionAlignmentUnitTest.15.inc: no setting for phpcs:set ignoreAlignmentBefore; PrecisionAlignmentUnitTest.16.inc: no setting for phpcs:set ignoreAlignmentBefore; PrecisionAlignmentUnitTest.17.inc: no setting for phpcs:set ignoreAlignmentBefore; PrecisionAlignmentUnitTest.19a.inc: no setting for phpcs:set ignoreAlignmentBefore; PrecisionAlignmentUnitTest.19c.inc: no setting for phpcs:set ignoreAlignmentBefore; PrecisionAlignmentUnitTest.2.inc: no setting for phpcs:set indent; PrecisionAlignmentUnitTest.3.inc: no setting for phpcs:set indent; PrecisionAlignmentUnitTest.4.inc: no setting for phpcs:set indent; PrecisionAlignmentUnitTest.6.inc: no setting for phpcs:set indent; PrecisionAlignmentUnitTest.7.inc: no setting for phpcs:set indent; PrecisionAlignmentUnitTest.8.inc: no setting for phpcs:set indent |
+| `Generic.WhiteSpace.SpreadOperatorSpacingAfter` | 2 | 10 | 9 | 1 | 9 | 90% | SpreadOperatorSpacingAfterUnitTest.1.inc: no setting for phpcs:set ignoreNewlines, spacing |
+| `Squiz.WhiteSpace.CastSpacing` | 1 | 5 | 5 | 0 | 0 | 100% |  |
+| `Squiz.WhiteSpace.ScopeKeywordSpacing` | 4 | 40 | 40 | 0 | 0 | 100% |  |
+| `Generic.WhiteSpace.ScopeIndent` | 4 | 212 | 210 | 2 | 0 | 99% | ScopeIndentUnitTest.1.inc: no setting for phpcs:set tabIndent, exact; ScopeIndentUnitTest.2.inc: no setting for phpcs:set tabIndent, exact; ScopeIndentUnitTest.3.inc: no setting for phpcs:set tabIndent, exact |
+| `Squiz.WhiteSpace.SuperfluousWhitespace` | 5 | 21 | 21 | 0 | 2 | 100% | SuperfluousWhitespaceUnitTest.1.inc: no setting for phpcs:set ignoreBlankLines |
+| `Generic.Files.LineEndings` | 2 | 2 | 2 | 0 | 0 | 100% |  |
+| `PSR2.Files.EndFileNewline` | 14 | 9 | 9 | 0 | 0 | 100% |  |
 | `Universal.Namespaces.OneDeclarationPerFile` | 3 | 7 | 6 | 1 | 0 | 86% |  |
 | `Universal.Namespaces.DisallowDeclarationWithoutName` | 2 | 2 | 2 | 0 | 0 | 100% |  |
 | `Universal.UseStatements.NoUselessAliases` | 1 | 22 | 22 | 0 | 0 | 100% |  |
@@ -184,10 +237,32 @@ has no group setting (DevelopmentFunctions), and PrefixAllGlobals's documented c
 | `Universal.Constants.ModifierKeywordOrder` | 1 | 8 | 5 | 3 | 3 | 63% | ModifierKeywordOrderUnitTest.inc: no setting for phpcs:set order |
 | `PSR12.Files.FileHeader` | 19 | 17 | 3 | 14 | 0 | 18% |  |
 | `PSR12.Keywords.ShortFormTypeKeywords` | 1 | 5 | 5 | 0 | 0 | 100% |  |
+| `WordPress.WhiteSpace.ObjectOperatorSpacing` | 1 | 12 | 10 | 2 | 0 | 83% | ObjectOperatorSpacingUnitTest.inc: no setting for phpcs:set ignoreNewlines |
+| `Universal.Operators.TypeSeparatorSpacing` | 1 | 18 | 18 | 0 | 0 | 100% |  |
+| `Universal.Attributes.BracketSpacing` | 2 | 39 | 30 | 9 | 24 | 77% | BracketSpacingUnitTest.1.inc: no setting for phpcs:set spacing, ignoreNewlines |
+| `Universal.UseStatements.KeywordSpacing` | 5 | 21 | 17 | 4 | 0 | 81% |  |
+| `Universal.WhiteSpace.AnonClassKeywordSpacing` | 1 | 19 | 16 | 3 | 4 | 84% | AnonClassKeywordSpacingUnitTest.inc: no setting for phpcs:set spacing |
+| `PSR2.Namespaces.NamespaceDeclaration` | 1 | 4 | 4 | 0 | 0 | 100% |  |
+| `Universal.Classes.RequireAnonClassParentheses` | 1 | 4 | 4 | 0 | 0 | 100% |  |
 | `Universal.Attributes.DisallowAttributeParentheses` | 5 | 5 | 5 | 0 | 0 | 100% |  |
+| `Generic.Classes.OpeningBraceSameLine` | 1 | 14 | 13 | 1 | 0 | 93% |  |
+| `Generic.Formatting.DisallowMultipleStatements` | 1 | 5 | 5 | 0 | 0 | 100% |  |
+| `PSR2.Classes.ClassDeclaration` | 1 | 49 | 48 | 1 | 0 | 98% |  |
+| `PSR12.Classes.ClassInstantiation` | 1 | 18 | 18 | 0 | 0 | 100% |  |
+| `PSR12.Traits.UseDeclaration` | 1 | 22 | 16 | 6 | 0 | 73% |  |
+| `Squiz.PHP.EmbeddedPhp` | 25 | 139 | 109 | 30 | 0 | 78% |  |
+| `Universal.Namespaces.DisallowCurlyBraceSyntax` | 1 | 3 | 3 | 0 | 0 | 100% |  |
 | `PEAR.Files.IncludingFile` | 1 | 18 | 8 | 10 | 0 | 44% |  |
-| **Total** | **194** | **2150** | **2131** | **19** | **11** | **99%** | |
-| **Generic sniffs (phpcs tests)** | **194** | **1138** | **975** | **163** | **29** | **86%** |
+| `Generic.Functions.FunctionCallArgumentSpacing` | 2 | 34 | 34 | 0 | 0 | 100% |  |
+| `Generic.Functions.OpeningFunctionBraceKernighanRitchie` | 3 | 35 | 28 | 7 | 1 | 80% | OpeningFunctionBraceKernighanRitchieUnitTest.1.inc: no setting for phpcs:set checkClosures, checkFunctions |
+| `Squiz.Functions.FunctionDuplicateArgument` | 1 | 3 | 3 | 0 | 0 | 100% |  |
+| `Squiz.Functions.FunctionDeclarationArgumentSpacing` | 6 | 66 | 59 | 7 | 18 | 89% | FunctionDeclarationArgumentSpacingUnitTest.1.inc: no setting for phpcs:set equalsSpacing, requiredSpacesAfterOpen, requiredSpacesBeforeClose |
+| `PSR12.Functions.NullableTypeDeclaration` | 1 | 18 | 17 | 1 | 0 | 94% |  |
+| `PSR12.Functions.ReturnTypeDeclaration` | 1 | 12 | 12 | 0 | 0 | 100% |  |
+| `PSR2.Methods.FunctionClosingBrace` | 1 | 6 | 6 | 0 | 0 | 100% |  |
+| `Squiz.Functions.MultiLineFunctionDeclaration` | 1 | 43 | 42 | 1 | 0 | 98% |  |
+| **Total** | **207** | **2674** | **2603** | **71** | **101** | **97%** | |
+| **Generic sniffs (phpcs tests)** | **356** | **3280** | **2748** | **532** | **262** | **84%** | |
 
 Only reports carrying the mapped rule codes count (Mago's parser/semantics errors on WPCS's
 deliberately odd test files no longer count as matches or extras), so numbers from this run on
