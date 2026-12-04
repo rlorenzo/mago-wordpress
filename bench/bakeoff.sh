@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
 # Runs bench/run.sh on every bake-off codebase and prints the results table for docs/benchmarks.md.
 #
-#   BAKEOFF_DATA=~/Projects/bakeoff-data PHPCS=~/.config/composer/vendor/bin/phpcs bench/bakeoff.sh [<out-dir>]
+#   BAKEOFF_DATA=~/Projects/bakeoff-data PHPCS=~/.config/composer/vendor/bin/phpcs \
+#       PHPSTAN=~/Projects/bakeoff-data/phpstan-spike/vendor/bin/phpstan bench/bakeoff.sh [<out-dir>]
 #   bench/bakeoff.sh --report <out-dir> > bench/results/<yyyy-mm>-bakeoff.md
 #
 # $BAKEOFF_DATA holds plugins/<slug>/ (release zips, unpacked) and wordpress-develop/. Each
-# codebase's full bench/run.sh output lands in <out-dir>/<name>.out (default
-# bench/results/<yyyy-mm-dd>/). The markdown report (results table plus per-rule issue counts
-# per codebase) prints at the end, or on its own with --report. Re-run this for every PR that
-# adds or changes a rule, and diff the report against the last one in bench/results/.
+# codebase's full bench/run.sh output lands in <out-dir>/<name>.out and its analyzer JSON reports in
+# <out-dir>/<name>.{mago,phpstan}.json (default bench/results/<yyyy-mm-dd>/). The markdown report
+# (results table, analyzer comparison with PHPStan, and per-rule lint issue counts per codebase)
+# prints at the end, or on its own with --report. Re-run this for every PR that adds or changes a
+# rule, and diff the report against the last one in bench/results/.
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")/.." && pwd -P)
@@ -39,7 +41,7 @@ echo "PHP $(php -r 'echo PHP_VERSION;'), this package at $(git -C "$here" descri
 for entry in "${codebases[@]}"; do
     IFS='|' read -r name path domain prefix _ <<< "$entry"
     echo "== $name" >&2
-    "$here/bench/run.sh" "$data/$path" "$domain" "$prefix" > "$out/$name.out" 2>&1 || {
+    KEEP_REPORTS="$out/$name" "$here/bench/run.sh" "$data/$path" "$domain" "$prefix" > "$out/$name.out" 2>&1 || {
         echo "error: bench/run.sh failed for $name; see $out/$name.out" >&2
         exit 1
     }
@@ -51,27 +53,59 @@ fi
 first=$(ls "$out"/*.out | head -1)
 echo "# Bake-off $(basename "$out"): top 10 WordPress.org plugins + WordPress core"
 echo
-echo "\`bench/bakeoff.sh\` (phpcs WordPress vs mago + mago-wordpress), mean of 3 runs after a warm-up."
+echo "\`bench/bakeoff.sh\` (phpcs \`WordPress\` + PHPStan level 5 with phpstan-wordpress vs \`mago lint\` + \`mago analyze\`"
+echo "with mago-wordpress and its analyzer preset), mean of 3 runs after a warm-up."
 [[ -f "$out/versions.txt" ]] || { echo "error: $out/versions.txt is missing; run the benchmarks first" >&2; exit 1; }
 echo "Versions: $(grep -m1 "^mago " "$first"), $(cat "$out/versions.txt")."
 echo
 echo "## Results"
 echo
-echo "| Codebase | PHP files | phpcs \`WordPress\` | \`mago lint\` + extension | Speed-up |"
-echo "|:---|---:|---:|---:|---:|"
-tf=0; tp=0; tm=0
+echo "| Codebase | PHP files | phpcs | PHPStan | \`mago lint\` | \`mago analyze\` | phpcs + PHPStan | mago lint + analyze | Speed-up |"
+echo "|:---|---:|---:|---:|---:|---:|---:|---:|---:|"
+time_of() { sed -n "s/^| $1 .* | \([0-9.]*\) s |\$/\1/p" "$out/$name.out"; }
+tf=0; totals="0 0 0 0"
 for entry in "${codebases[@]}"; do
     IFS='|' read -r name _ _ _ display <<< "$entry"
     files=$(sed -n 's/^## .* (\([0-9]*\) PHP files)$/\1/p' "$out/$name.out")
-    phpcs=$(sed -n 's/^| phpcs .* | \([0-9.]*\) s |$/\1/p' "$out/$name.out")
-    mago=$(sed -n 's/^| mago .* | \([0-9.]*\) s |$/\1/p' "$out/$name.out")
-    [[ -n $files && -n $phpcs && -n $mago ]] || { echo "error: $out/$name.out has no complete timing rows" >&2; exit 1; }
-    perl -e 'printf "| %s | %s | %.2f s | %.2f s | %.1f× |\n", @ARGV[0..3], $ARGV[2] / $ARGV[3]' "$display" "$files" "$phpcs" "$mago"
-    tf=$((tf + files)); tp=$(perl -e "print $tp + $phpcs"); tm=$(perl -e "print $tm + $mago")
+    phpcs=$(time_of phpcs); phpstan=$(time_of PHPStan); lint=$(time_of 'mago lint'); analyze=$(time_of 'mago analyze')
+    [[ -n $files && -n $phpcs && -n $phpstan && -n $lint && -n $analyze ]] \
+        || { echo "error: $out/$name.out has no complete timing rows" >&2; exit 1; }
+    perl -e 'printf "| %s | %s | %.2f s | %.2f s | %.2f s | %.2f s | %.2f s | %.2f s | %.1f× |\n",
+        @ARGV[0..5], $ARGV[2] + $ARGV[3], $ARGV[4] + $ARGV[5], ($ARGV[2] + $ARGV[3]) / ($ARGV[4] + $ARGV[5])' \
+        "$display" "$files" "$phpcs" "$phpstan" "$lint" "$analyze"
+    tf=$((tf + files))
+    # shellcheck disable=SC2086 # $totals is four numbers
+    totals=$(perl -e 'printf "%s %s %s %s", map { $ARGV[$_] + $ARGV[$_ + 4] } 0..3' $totals "$phpcs" "$phpstan" "$lint" "$analyze")
 done
-perl -e 'printf "| **Total** | **%s** | **%.2f s** | **%.2f s** | **%.1f×** |\n", $ARGV[0], $ARGV[1], $ARGV[2], $ARGV[1] / $ARGV[2]' "$tf" "$tp" "$tm"
+# shellcheck disable=SC2086
+perl -e 'printf "| **Total** | **%s** | **%.2f s** | **%.2f s** | **%.2f s** | **%.2f s** | **%.2f s** | **%.2f s** | **%.1f×** |\n",
+    @ARGV[0..4], $ARGV[1] + $ARGV[2], $ARGV[3] + $ARGV[4], ($ARGV[1] + $ARGV[2]) / ($ARGV[3] + $ARGV[4])' "$tf" $totals
+
 echo
-echo "## mago issue counts by rule, per codebase"
+echo "## mago analyze vs PHPStan"
+echo
+echo "Both with WordPress knowledge: PHPStan through phpstan-wordpress, mago through this package's analyzer plugin."
+echo "\"Shared lines\" counts the file:line pairs PHPStan reports that mago also reports something on."
+echo
+echo "| Codebase | PHPStan issues | mago analyze issues | PHPStan lines mago also flags |"
+echo "|:---|---:|---:|---:|"
+for entry in "${codebases[@]}"; do
+    IFS='|' read -r name _ _ _ display <<< "$entry"
+    phpstan=$(sed -n 's/^phpstan-issues: \([0-9]*\) .*/\1/p' "$out/$name.out")
+    mago=$(sed -n 's/^mago-issues: \([0-9]*\) .*/\1/p' "$out/$name.out")
+    shared=$(sed -n 's/^phpstan-lines-mago-flags: //p' "$out/$name.out")
+    [[ -n $phpstan && -n $mago && -n $shared ]] || { echo "error: $out/$name.out has no analyzer comparison" >&2; exit 1; }
+    perl -e 'my ($a, $b) = split m{ / }, $ARGV[3]; printf "| %s | %s | %s | %s (%d %%) |\n", @ARGV[0..3], $b ? 100 * $a / $b : 100' \
+        "$display" "$phpstan" "$mago" "$shared"
+done
+for entry in "${codebases[@]}"; do
+    IFS='|' read -r name _ _ _ display <<< "$entry"
+    echo; echo "### $display: top codes"; echo; echo '```'
+    sed -n '/^  top PHPStan identifiers:$/,/^$/p' "$out/$name.out" | sed '/^$/d'
+    echo '```'
+done
+echo
+echo "## mago lint issue counts by rule, per codebase"
 for entry in "${codebases[@]}"; do
     IFS='|' read -r name _ _ _ display <<< "$entry"
     echo; echo "### $display"; echo; echo '```'
