@@ -19,7 +19,8 @@ phpcs.
 </picture>
 
 1.8× faster overall on the top 10 WordPress.org plugins plus WordPress core: about 2–2.7× on the large plugins, about even on the small ones. Method and numbers:
-[Benchmarks](docs/benchmarks.md).
+[Benchmarks](docs/benchmarks.md). With static analysis added (phpcs + PHPStan level 5 vs `mago lint` +
+`mago analyze`), the same codebases run 3.3× faster.
 
 ## Install
 
@@ -110,8 +111,13 @@ defines at runtime (`ABSPATH`, `WP_DEBUG`, `HOUR_IN_SECONDS`, `ARRAY_A`, ...), w
 the extension's analyzer plugin adds them. `WP_DEBUG` and the other constants a site configures are
 typed `bool`/`string`/`int`, not their example values.
 
+The plugin also checks `add_action()` and `add_filter()` callbacks, as phpstan-wordpress does: the
+callback's parameter count against `$accepted_args`, and that an action callback returns nothing and a
+filter callback returns a value.
+
 Coming from PHPStan, also extend `wordpress-analyzer.mago.toml`. It ignores what PHPStan reports only at
-level 7 and above (`mixed`, nullable and partly wrong union types), grouped by level so you can tighten it:
+level 7 and above (`mixed`, nullable and partly wrong union types), grouped by level so you can tighten it,
+and the checks that trust docblock types, as WordPress core's own PHPStan setup does:
 
 ```toml
 extends = [
@@ -120,8 +126,8 @@ extends = [
 ]
 ```
 
-The rest of szepeviktor/phpstan-wordpress (hook callback and hook docblock checks, `apply_filters()`
-typing, its return type extensions) is not ported yet.
+The rest of szepeviktor/phpstan-wordpress (hook docblock checks, `apply_filters()` typing, its return
+type extensions) is not ported yet.
 
 ## Docs
 
