@@ -73,7 +73,7 @@ foreach ($mago['issues'] as $issue) {
         continue;
     }
 
-    $key = str_replace($root, '', $span['file_id']['path']) . ':' . ($span['start']['line'] + 1);
+    $key = str_replace($root, '', $span['file_id']['path']) . ':' . $span['start']['line'];
     foreach (array_keys($groups) as $group) {
         if (in_array($issue['code'], explode('+', $group), true)) {
             $actual[$group][$key] = true;
