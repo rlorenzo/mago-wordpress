@@ -37,13 +37,13 @@ function fixture_doc() {
 function fixture_block() {
 	$text = <<<EOT
     heredoc text is not indentation
-	EOT;
+EOT;
 	return $text;
 }
 
 // @mago-expect lint:generic/disallow-space-indent
 function fixture_closer() {
 	return <<<EOT
-	text
+    text
     EOT;
 }

@@ -142,7 +142,7 @@ final class PhpcsSuppressions
             return false;
         }
 
-        if ($rules['ignored'][self::ALL] ?? false) {
+        if (isset($rules['ignored'][self::ALL])) {
             return true;
         }
 
