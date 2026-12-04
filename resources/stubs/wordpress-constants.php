@@ -18,8 +18,10 @@ define('WP_PLUGIN_DIR', (string) getenv('WP_PLUGIN_DIR'));
 define('WPMU_PLUGIN_DIR', (string) getenv('WPMU_PLUGIN_DIR'));
 define('WP_LANG_DIR', (string) getenv('WP_LANG_DIR'));
 define('WP_DEBUG', (bool) getenv('WP_DEBUG'));
-define('WP_DEBUG_LOG', (bool) getenv('WP_DEBUG_LOG'));
-define('WP_DEBUG_DISPLAY', (bool) getenv('WP_DEBUG_DISPLAY'));
+// A log file path, or a bool.
+define('WP_DEBUG_LOG', getenv('WP_DEBUG_LOG') === false ? (bool) getenv('WP_DEBUG') : (string) getenv('WP_DEBUG_LOG'));
+// `null` leaves PHP's display_errors setting alone.
+define('WP_DEBUG_DISPLAY', getenv('WP_DEBUG_DISPLAY') === false ? null : (bool) getenv('WP_DEBUG_DISPLAY'));
 define('SCRIPT_DEBUG', (bool) getenv('SCRIPT_DEBUG'));
 define('EMPTY_TRASH_DAYS', (int) getenv('EMPTY_TRASH_DAYS'));
 define('COOKIE_DOMAIN', (string) getenv('COOKIE_DOMAIN'));

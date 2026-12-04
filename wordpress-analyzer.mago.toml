@@ -14,7 +14,8 @@
 
 [analyzer]
 ignore = [
-    # PHPStan levels 9-10 (explicit and implicit mixed).
+    # PHPStan levels 9-10 (explicit and implicit mixed). The patterns match `mixed` as a type, not inside
+    # a function or variable name that the message also quotes.
     "mixed-argument",
     "mixed-array-access",
     "mixed-array-assignment",
@@ -29,10 +30,10 @@ ignore = [
     "mixed-return-statement",
     { code = "invalid-iterator", pattern = "type `(truthy-)?mixed`" },
     { code = "invalid-type-cast", pattern = "Casting `mixed`" },
-    { code = "less-specific-argument", pattern = "mixed" },
-    { code = "less-specific-nested-argument-type", pattern = "mixed" },
-    { code = "less-specific-nested-return-statement", pattern = "mixed" },
-    { code = "less-specific-return-statement", pattern = "mixed" },
+    { code = "less-specific-argument", pattern = '[`<, |(]mixed[`>, |)\]]' },
+    { code = "less-specific-nested-argument-type", pattern = '[`<, |(]mixed[`>, |)\]]' },
+    { code = "less-specific-nested-return-statement", pattern = '[`<, |(]mixed[`>, |)\]]' },
+    { code = "less-specific-return-statement", pattern = '[`<, |(]mixed[`>, |)\]]' },
 
     # PHPStan level 8 (nullable types).
     "nullable-return-statement",
