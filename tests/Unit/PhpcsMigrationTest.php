@@ -13,7 +13,10 @@ use function file_get_contents;
 use function file_put_contents;
 use function implode;
 use function json_encode;
+use function mkdir;
+use function rmdir;
 use function str_replace;
+use function symlink;
 use function unlink;
 
 /**
@@ -430,5 +433,30 @@ final class PhpcsMigrationTest extends TestCase
 
         self::assertSame(1, PhpcsMigration::run([$dir, '--write'], $dir));
         self::assertIsString(PhpcsMigration::run([$dir, '--write', '--force'], $dir));
+    }
+
+    public function testSymlinkedRulesetWritesBesideTheLink(): void
+    {
+        $dir = $this->directory;
+        mkdir("{$dir}/shared");
+        mkdir("{$dir}/plugin");
+        // `.neon` inside the name doesn't make it a PHPStan config.
+        file_put_contents("{$dir}/shared/phpcs.neon-backup.xml", self::RULESET);
+        symlink("{$dir}/shared/phpcs.neon-backup.xml", "{$dir}/plugin/phpcs.xml");
+
+        self::assertIsString(PhpcsMigration::run(['plugin/phpcs.xml', '--write'], $dir));
+        self::assertFileExists("{$dir}/plugin/mago.toml");
+        self::assertFileDoesNotExist("{$dir}/shared/mago.toml");
+        self::assertIsString(PhpcsMigration::run(["{$dir}/shared/phpcs.neon-backup.xml"], $dir));
+        foreach ([
+            'plugin/composer.json',
+            'plugin/mago.toml',
+            'plugin/phpcs.xml',
+            'shared/phpcs.neon-backup.xml',
+        ] as $file) {
+            unlink("{$dir}/{$file}");
+        }
+        rmdir("{$dir}/plugin");
+        rmdir("{$dir}/shared");
     }
 }
