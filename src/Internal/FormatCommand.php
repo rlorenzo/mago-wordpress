@@ -11,6 +11,7 @@ use function array_key_last;
 use function array_keys;
 use function array_map;
 use function array_merge;
+use function array_pop;
 use function array_unique;
 use function array_values;
 use function bin2hex;
@@ -31,11 +32,14 @@ use function ltrim;
 use function md5;
 use function mkdir;
 use function passthru;
+use function preg_match;
+use function preg_match_all;
 use function random_bytes;
 use function realpath;
 use function rtrim;
 use function scandir;
 use function sort;
+use function str_ends_with;
 use function str_replace;
 use function str_starts_with;
 use function strlen;
@@ -56,6 +60,7 @@ use const STDOUT;
  *
  * @mago-expect lint:cyclomatic-complexity
  * @mago-expect lint:kan-defect
+ * @mago-expect lint:too-many-methods
  */
 final class FormatCommand
 {
@@ -404,6 +409,10 @@ final class FormatCommand
                 if (is_file("{$cwd}/{$entry}") && !copy("{$cwd}/{$entry}", "{$temp}/{$entry}")) {
                     return self::setupFailed("copy {$entry}");
                 }
+
+                if (str_ends_with((string) $entry, '.toml') && !self::copyExtends($cwd, $temp, (string) $entry)) {
+                    return self::setupFailed("copy the files {$entry} extends");
+                }
             }
 
             foreach ($files as $file) {
@@ -414,6 +423,20 @@ final class FormatCommand
 
                 if (!copy("{$cwd}/{$file}", "{$temp}/{$file}")) {
                     return self::setupFailed("copy {$file}");
+                }
+            }
+
+            // An absolute or `../` source path still names the real files, which the fixes would rewrite.
+            $copied = self::files($mago, $temp, $paths);
+            if ($copied === null) {
+                return 1;
+            }
+
+            foreach ($copied as $file) {
+                if (str_starts_with($file, '/') || str_starts_with($file, '../')) {
+                    fwrite(STDERR, "--check cannot format {$file}: it is outside the project.\n");
+
+                    return 1;
                 }
             }
 
@@ -459,6 +482,85 @@ final class FormatCommand
         fwrite(STDERR, "{$changed} file(s) not formatted; run vendor/bin/mago-wordpress format.\n");
 
         return 1;
+    }
+
+    /**
+     * Copies the project files a copied config `extends` (and the ones those extend) into the
+     * temporary project. Paths outside the project or under vendor/ resolve as they are.
+     */
+    private static function copyExtends(string $cwd, string $temp, string $config): bool
+    {
+        // Comments go first, so a `]` in one doesn't end the array; quoted strings are kept as they are.
+        $text = (string) preg_replace(
+            '/("[^"]*"|\'[^\']*\')|#[^\n]*/',
+            '$1',
+            (string) file_get_contents("{$temp}/{$config}"),
+        );
+        $match = [];
+        if (preg_match('/^\s*extends\s*=\s*(\[[^\]]*\]|"[^"]*"|\'[^\']*\')/m', $text, $match) !== 1) {
+            return true;
+        }
+
+        $entries = [];
+        preg_match_all('/(?|"([^"]*)"|\'([^\']*)\')/', $match[1], $entries);
+        foreach ($entries[1] as $path) {
+            $relative = dirname($config) === '.' ? $path : dirname($config) . "/{$path}";
+            $real = realpath("{$cwd}/{$relative}");
+            $root = (realpath($cwd) ?: $cwd) . '/';
+            if (
+                str_starts_with($path, '/')
+                || $real === false
+                || !is_file($real)
+                || !str_starts_with($real, $root)
+                || str_starts_with($real, "{$root}vendor/")
+            ) {
+                continue;
+            }
+
+            // Copied where the config refers to it, which a symlink's target is not.
+            $file = self::normalize($relative);
+            if ($file === null) {
+                continue;
+            }
+
+            if (is_file("{$temp}/{$file}")) {
+                continue;
+            }
+
+            $directory = dirname("{$temp}/{$file}");
+            if (!is_dir($directory) && !mkdir($directory, recursive: true)) {
+                return false;
+            }
+
+            if (!copy($real, "{$temp}/{$file}") || !self::copyExtends($cwd, $temp, $file)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /** `a/./b/../c` as `a/c`; null when it leaves the project. */
+    private static function normalize(string $path): ?string
+    {
+        /** @var list<string> $parts */
+        $parts = [];
+        foreach (explode('/', $path) as $part) {
+            if ($part === '' || $part === '.') {
+                continue;
+            }
+
+            if ($part !== '..') {
+                $parts[] = $part;
+                continue;
+            }
+
+            if (array_pop($parts) === null) {
+                return null;
+            }
+        }
+
+        return implode('/', $parts);
     }
 
     private static function setupFailed(string $what): int
