@@ -29,7 +29,6 @@ ignore = [
     "mixed-property-type-coercion",
     "mixed-return-statement",
     { code = "invalid-iterator", pattern = "type `(truthy-)?mixed`" },
-    { code = "invalid-type-cast", pattern = "Casting `mixed`" },
     { code = "less-specific-argument", pattern = '[`<, |(]mixed[`>, |)\]]' },
     { code = "less-specific-nested-argument-type", pattern = '[`<, |(]mixed[`>, |)\]]' },
     { code = "less-specific-nested-return-statement", pattern = '[`<, |(]mixed[`>, |)\]]' },
@@ -82,9 +81,10 @@ ignore = [
     "template-constraint-violation",
     "possibly-undefined-string-array-index",
     { code = "invalid-operand", pattern = 'operand in `(&&|\|\||and|or|xor)` operation' },
-    # Casting an object to array, or a non-numeric string to a number. Not the whole code: a cast of
-    # `mixed` belongs to the levels 9-10 group.
-    { code = "invalid-type-cast", pattern = '^(Non numeric string|Object of type|Casting type)' },
+    # Casting an object or `mixed` to array, or a non-numeric string to a number (PHPStan reports casts
+    # of `mixed` to string or int at level 9, which mago analyze doesn't). Not the whole code: the other
+    # invalid casts are reported by PHPStan too.
+    { code = "invalid-type-cast", pattern = '^(Non numeric string|Object of type|Casting type|Casting `mixed` to `array`)' },
 
     # Not a PHPStan level: PHPStan's `treatPhpDocTypesAsCertain: false`, as WordPress core sets it ("If
     # it's not enforced by PHP we can't assume users are passing valid values"). WordPress documents
