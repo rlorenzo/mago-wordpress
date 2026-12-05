@@ -21,7 +21,6 @@ ignore = [
     "mixed-array-access",
     "mixed-array-assignment",
     "mixed-array-index",
-    "mixed-assignment",
     "mixed-clone",
     "mixed-destructuring-shape",
     "mixed-method-access",
@@ -73,6 +72,7 @@ ignore = [
     { code = "array-to-string-conversion", pattern = '^Potential' },
 
     # Not reported by PHPStan at any level without phpstan-strict-rules.
+    "mixed-assignment",
     "ambiguous-object-method-access",
     "ambiguous-object-property-access",
     "redundant-cast",
