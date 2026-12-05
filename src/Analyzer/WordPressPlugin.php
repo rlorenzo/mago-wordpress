@@ -25,7 +25,9 @@ use function is_string;
  *
  * Also checks hook callbacks (HookCallbackRule), hook docblocks (HookDocsRule, without its type check)
  * and constants a function replaces (WpConstantFetchRule), and narrows `assertWPError()`
- * (AssertWpErrorProvider) and `IXR_Server::output()` as never returning (NeverReturnsProvider). Not ported yet: phpstan-wordpress's return type extensions.
+ * (AssertWpErrorProvider) and `IXR_Server::output()` as never returning (NeverReturnsProvider).
+ * The return types of `esc_sql()`, `shortcode_atts()` and `wp_parse_args()` come from
+ * ArrayReturnTypesProvider and WpParseArgsProvider.
  */
 final class WordPressPlugin implements Plugin, InitializationHook
 {
@@ -49,6 +51,8 @@ final class WordPressPlugin implements Plugin, InitializationHook
         $registry->registerNodeAnalysisHook(new HookDocsRule());
         $registry->registerMethodAssertionProvider(new AssertWpErrorProvider());
         $registry->registerMethodReturnTypeProvider(new NeverReturnsProvider());
+        $registry->registerFunctionReturnTypeProvider(new ArrayReturnTypesProvider());
+        $registry->registerFunctionReturnTypeProvider(new WpParseArgsProvider());
     }
 
     public function initialize(InitializationContext $context): void

@@ -119,7 +119,8 @@ for `wp_doing_ajax()`, `WP_CONTENT_URL` for `content_url()`, and 30 more) as
 And it checks the docblock before `apply_filters()` and `do_action()`: one `@param` per argument after the
 hook name (`hook-docs-param-count`), each parseable and not named `$this` (`hook-docs-param-syntax`).
 The test suite's `assertWPError()` and `assertNotWPError()` narrow their argument, and
-`IXR_Server::output()` never returns.
+`IXR_Server::output()` never returns. `esc_sql()` returns its argument's shape (a string for a string),
+`shortcode_atts()` the defaults' keys, and `wp_parse_args()` array arguments merged over the defaults.
 
 Coming from PHPStan, `migrate` converts `phpstan.neon` too ([Migrating](docs/migrating.md#phpstan-configs)),
 or extend `wordpress-analyzer.mago.toml` by hand. The preset ignores what PHPStan reports only at
@@ -135,7 +136,8 @@ extends = [
 ```
 
 The rest of szepeviktor/phpstan-wordpress (the hook docblock's `@param` types against the arguments,
-`apply_filters()` typing, its return type extensions) is not ported yet.
+`apply_filters()` typing, and `shortcode_atts()`/`wp_parse_args()` shapes it derives from known
+attributes, objects or query strings) is not ported yet.
 
 ## Docs
 
