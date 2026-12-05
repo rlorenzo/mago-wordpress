@@ -8,12 +8,16 @@ use Mago\Sdk\Linter\LintContext;
 use Mago\Sdk\Linter\RuleDefinition;
 use Mago\Sdk\Reporting\Issue;
 use Mago\Sdk\Reporting\Level;
+use Mago\Sdk\Span;
 use Mago\Sdk\Syntax\CallExpression;
+use Mago\Sdk\Syntax\Node;
 use Mago\Sdk\Syntax\NodeKind;
+use Mago\Sdk\Syntax\SourceFile;
 use Rlorenzo\MagoWordPress\Internal\Report;
 use Rlorenzo\MagoWordPress\Internal\Values;
 use Rlorenzo\MagoWordPress\Linter\CallRule;
 
+use function ctype_space;
 use function strtolower;
 use function trim;
 
@@ -84,9 +88,36 @@ final class StrictInArrayRule extends CallRule
             $context,
             Issue::new(
                 "Not using strict comparison for {$name}(); supply true for \$strict argument.",
-                $context->node->span,
+                $strict === null ? $context->node->span : self::position($context->file, $strict),
             )->withHelp('Pass true as the $strict argument so the comparison also checks type.'),
             [self::SNIFF . '.' . $code],
         );
+    }
+
+    /**
+     * Where WPCS reports a supplied `$strict`: the first token after the comma (or `strict:`) before
+     * it, often the whitespace on the comma's line.
+     */
+    private static function position(SourceFile $file, Node $strict): Span
+    {
+        $offset = $strict->span->start;
+        while ($offset > 0) {
+            // A comment first: a `,` or `:` inside one is not the delimiter.
+            foreach ($file->getTrivia() as $trivia) {
+                if ($trivia->span->end === $offset && $trivia->span->start < $offset) {
+                    $offset = $trivia->span->start;
+                    continue 2;
+                }
+            }
+
+            $previous = $file->contents[$offset - 1];
+            if (!ctype_space($previous) && $previous !== '(') {
+                break;
+            }
+
+            --$offset;
+        }
+
+        return new Span($offset, $offset + 1);
     }
 }
