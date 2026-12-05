@@ -82,8 +82,9 @@ ignore = [
     "template-constraint-violation",
     "possibly-undefined-string-array-index",
     { code = "invalid-operand", pattern = 'operand in `(&&|\|\||and|or|xor)` operation' },
-    # Casting an object to array, or a non-numeric string to a number.
-    "invalid-type-cast",
+    # Casting an object to array, or a non-numeric string to a number. Not the whole code: a cast of
+    # `mixed` belongs to the levels 9-10 group.
+    { code = "invalid-type-cast", pattern = '^(Non numeric string|Object of type|Casting type)' },
 
     # Not a PHPStan level: PHPStan's `treatPhpDocTypesAsCertain: false`, as WordPress core sets it ("If
     # it's not enforced by PHP we can't assume users are passing valid values"). WordPress documents
