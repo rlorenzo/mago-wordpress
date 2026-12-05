@@ -35,6 +35,8 @@ source "$here/bench/lib.sh"
 [[ -x "$phpstan" ]] || { echo "phpstan not found or not executable: $phpstan" >&2; exit 1; }
 phpstan_wordpress=$(dirname "$phpstan")/../szepeviktor/phpstan-wordpress/extension.neon
 [[ -f "$phpstan_wordpress" ]] || { echo "phpstan-wordpress not found: $phpstan_wordpress" >&2; exit 1; }
+# Absolute, since phpstan.neon (in a temp dir) resolves includes relative to itself.
+phpstan_wordpress=$(cd "$(dirname "$phpstan_wordpress")" && pwd -P)/extension.neon
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -82,7 +84,8 @@ NEON);
 run_lint() { (cd "$work" && "$mago" --config "$work/mago.toml" lint --only "$codes" --reporting-format code-count); }
 run_analyze() { (cd "$work" && "$mago" --config "$work/mago.toml" analyze --reporting-format json); }
 run_phpstan() {
-    "$phpstan" clear-result-cache -c "$work/phpstan.neon" > /dev/null
+    # `|| return`: run_checked calls this in an `||` context, where set -e doesn't apply.
+    "$phpstan" clear-result-cache -c "$work/phpstan.neon" > /dev/null || return
     "$phpstan" analyse -c "$work/phpstan.neon" --no-progress --error-format=json --memory-limit=8G
 }
 run_phpcs() {
@@ -138,12 +141,13 @@ cat "$work/out.lint"
 echo
 run_checked analyze
 run_checked phpstan
-php "$here/bench/analyzer-parity.php" "$work/out.analyze" "$work/out.phpstan"
-# KEEP_REPORTS=<prefix> keeps both JSON reports as <prefix>.mago.json and <prefix>.phpstan.json.
+# KEEP_REPORTS=<prefix> keeps both JSON reports as <prefix>.mago.json and <prefix>.phpstan.json,
+# copied first so a failed comparison keeps them too.
 if [[ -n ${KEEP_REPORTS:-} ]]; then
     cp "$work/out.analyze" "$KEEP_REPORTS.mago.json"
     cp "$work/out.phpstan" "$KEEP_REPORTS.phpstan.json"
 fi
+php "$here/bench/analyzer-parity.php" "$work/out.analyze" "$work/out.phpstan"
 echo
 
 # Mean of 3 timed runs after 1 warm-up (hyperfine hangs on mago's worker protocol). Each

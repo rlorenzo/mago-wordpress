@@ -22,6 +22,7 @@ use Mago\Sdk\Reporting\Issue;
 use Mago\Sdk\Reporting\Level;
 use Mago\Sdk\Syntax\CallExpression;
 use Mago\Sdk\Syntax\NodeKind;
+use PhpToken;
 
 use function array_key_exists;
 use function array_search;
@@ -35,6 +36,9 @@ use function sprintf;
 use function str_contains;
 use function strtolower;
 use function substr;
+
+use const T_NAME_FULLY_QUALIFIED;
+use const T_STRING;
 
 /**
  * Checks `add_action()` and `add_filter()` callbacks, as phpstan-wordpress's HookCallbackRule does:
@@ -82,7 +86,10 @@ final class HookCallbackRule implements NodeAnalysisHook
     public function analyze(NodeAnalysisContext $context): void
     {
         $call = CallExpression::fromNode($context->source, $context->node);
-        $name = strtolower(ltrim((string) $call->getName($context->source), '\\'));
+        // An aliased import (`use function add_action as on;`) is checked under its real name.
+        $resolved = $context->source->getResolvedName($context->node);
+        $written = $resolved !== null && $resolved->imported ? $resolved->name : $call->getName($context->source);
+        $name = strtolower(ltrim((string) $written, '\\'));
         if ($name !== 'add_action' && $name !== 'add_filter') {
             return;
         }
@@ -275,8 +282,22 @@ final class HookCallbackRule implements NodeAnalysisHook
         }
 
         $span = $function->location->span;
+        $body = substr($source, $span->start, $span->end - $span->start);
+        if (!str_contains(strtolower($body), 'func_get_args')) {
+            return false;
+        }
 
-        return str_contains(strtolower(substr($source, $span->start, $span->end - $span->start)), 'func_get_args');
+        // A call, not a mention in a comment or string.
+        foreach (PhpToken::tokenize('<?php ' . $body) as $token) {
+            if (
+                $token->is([T_STRING, T_NAME_FULLY_QUALIFIED])
+                && strtolower(ltrim($token->text, '\\')) === 'func_get_args'
+            ) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static function actionReturn(?Type $return): ?string
