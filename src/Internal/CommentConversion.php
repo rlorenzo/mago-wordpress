@@ -1020,31 +1020,28 @@ final class CommentConversion
         $command =
             ($cwd === '' ? '' : 'cd ' . escapeshellarg($cwd) . ' && ')
             . escapeshellarg($mago)
-            . " {$tool} --ignore-baseline --reporting-format json";
+            . " --colors never {$tool} --ignore-baseline --reporting-format emacs";
         foreach ($paths as $path) {
             $command .= ' ' . escapeshellarg($path);
         }
 
-        $report = Shape::arrayAt(
-            json_decode((string) shell_exec("{$command} 2>/dev/null"), associative: true),
-            'issues',
-        );
-        if ($report === null) {
+        // One line per issue, read as it streams: a JSON report of a codebase like WordPress core
+        // runs to hundreds of megabytes.
+        $pipe = popen("{$command} 2>/dev/null", 'r');
+        if ($pipe === false) {
             return null;
         }
 
         $issues = [];
-        foreach ($report as $issue) {
-            $span = Shape::arrayAt((Shape::arrayAt($issue, 'annotations') ?? [])[0] ?? null, 'span');
-            $file = Shape::string(Shape::arrayAt($span, 'file_id')['name'] ?? null);
-            $start = Shape::arrayAt($span, 'start')['line'] ?? null;
-            $code = Shape::string(Shape::array($issue)['code'] ?? null);
-            if ($file !== null && is_int($start) && $code !== null) {
-                $issues[$file][] = [$start, $code];
+        $match = [];
+        while (($line = fgets($pipe)) !== false) {
+            if (preg_match('/^(.+?):(\d+):\d+:[a-z]+ - ([^\s:]+): /', $line, $match) === 1) {
+                $issues[$match[1]][] = [(int) $match[2], $match[3]];
             }
         }
 
-        return $issues;
+        // 0: no issues, 1: issues; anything else is a failed run.
+        return in_array(pclose($pipe), [0, 1], strict: true) ? $issues : null;
     }
 
     /**
