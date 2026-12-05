@@ -40,13 +40,16 @@ $command = match ($args[0] ?? '') {
 };
 if ($command === null) {
     fwrite(STDERR, <<<'USAGE'
-        Usage: mago-wordpress migrate [<phpcs.xml or directory>] [--write] [--force]
+        Usage: mago-wordpress migrate [<phpcs.xml, phpstan.neon or directory>] [--write] [--force]
                mago-wordpress format [<paths>...] [--check] [--staged]
                mago-wordpress convert-comments [<path>...] [--write]
 
-        migrate: converts a phpcs ruleset into mago.toml and composer.json extra.mago-wordpress.
+        migrate: converts a phpcs ruleset into mago.toml and composer.json extra.mago-wordpress, and a
+        phpstan.neon beside it (or named) into mago.toml's analyzer settings.
         Prints the result by default; --write saves both next to the ruleset (--force
-        overwrites an existing mago.toml). Lists everything that could not be migrated.
+        overwrites an existing mago.toml). A phpstan.neon without a ruleset writes only mago.toml,
+        in the directory PHPStan is installed in (which may be the project root, above the .neon),
+        and leaves composer.json alone. Lists everything that could not be migrated.
 
         format: formats PHP files for WordPress (`mago-wordpress format --help` for details).
 

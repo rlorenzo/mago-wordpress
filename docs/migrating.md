@@ -1,4 +1,4 @@
-# Migrating from phpcs
+# Migrating from phpcs and PHPStan
 
 For the whole switch (baseline, CI, hooks, formatting), see [Adopting](adopting.md).
 
@@ -61,6 +61,60 @@ with existing `phpcs:ignore` comments: run `mago-wordpress convert-comments` (be
 `phpcs:ignoreFile` files in the config.
 
 Inline `// phpcs:set` comments are not read.
+
+## PHPStan configs
+
+When a PHPStan config (the one the installed PHPStan would pick: `.phpstan.neon`, `phpstan.neon`,
+then the `.dist` names; before PHPStan 1.12.1, only the names without a leading dot) sits next to the ruleset, `migrate`
+converts it into the same `mago.toml`; pass a `.neon` file to convert one on its own. It needs
+PHPStan 1.10.36 or later installed (`vendor/bin/phpstan` in the project or a parent directory) and reads the
+configuration through `phpstan dump-parameters`, so includes, baselines and
+`%currentWorkingDirectory%` resolve as PHPStan sees them when run from the directory with
+`vendor/bin/phpstan`, where the dump runs. If you run PHPStan from a subdirectory instead, check the
+migrated `paths` against it. A config without a ruleset writes only `mago.toml`, in that
+directory (which may be above the `.neon`), and leaves composer.json alone. That command runs the config's bootstrap
+files, even without `--write`, so migrate only projects you trust. If the dump fails (or PHPStan isn't
+installed), nothing is written. Settings equal to PHPStan's defaults, and
+its installed extensions', are left out, except `paths`, `fileExtensions`, `treatPhpDocTypesAsCertain` and the `check*` flags in the
+table below, which are kept even when an extension sets them (its `checkUninitializedProperties: true`
+becomes `check-property-initialization = true`). A `scanFiles` or other entry an installed extension
+also adds is left out with the defaults. An
+identifier-only `ignoreErrors` entry identical to one an installed extension adds is left out with the
+defaults, without a warning: check your config for those and add their Mago ignores by hand.
+
+| phpstan.neon | Becomes |
+|:---|:---|
+| `level` up to 6 with `treatPhpDocTypesAsCertain: false`, and neither `checkExplicitMixed` nor `checkImplicitMixed` on | `extends` of `wordpress-analyzer.mago.toml` too, from the directory the lint preset is extended from |
+| another `level`, or docblock types certain (PHPStan's default) | the analyzer preset's ignore groups that still apply, written out, since a config can't take back what an extended one ignores |
+| `paths` | `[source] paths`, unless the ruleset set them (a difference is listed) |
+| `excludePaths` (`analyseAndScan`, or a plain list) | `[analyzer] excludes`, with `{` and `}` matched literally, as PHPStan does |
+| `scanFiles`, `scanDirectories`, `bootstrapFiles` | `[source] includes` (read for symbols; Mago never runs them); entries under an analyzed path are left out, as they're read anyway, unless their extension isn't one Mago reads there |
+| `stubFiles` | `[source] patches`, listed too: Mago patches only declarations it doesn't analyze, and matches parameters by name |
+| `fileExtensions` | `[source] extensions` (an empty list is listed) |
+| `phpVersion` | `php-version` (the minimum, for a range) |
+| `checkUninitializedProperties` | `check-property-initialization` |
+| `checkFunctionNameCase`, `checkInternalClassCaseSensitivity` | `check-name-casing`, which checks both, so a pair that differs is listed |
+| `checkExplicitMixed`, `checkImplicitMixed` | the levels 9-10 (`mixed`) group is left out, so `mixed` misuse is reported at any level, as PHPStan does with them on (below level 7, the preset still ignores `less-specific-argument`, which covers some of it); turned off at level 9 or 10, the group stays ignored. Mago checks both kinds together, so a pair that differs is listed |
+| `ignoreErrors` with an `identifier` and no `message` | `[analyzer] ignore` of the Mago codes that report the same issues, `in` its paths |
+
+Listed as not migrated: `ignoreErrors` matching a message (`message`, `messages`, `rawMessage`,
+`rawMessages`; baselines are these too) or limited by `count` (the config then sets `[analyzer] baseline = "analyzer-baseline.toml"`; run `vendor/bin/mago analyze
+--generate-baseline` once it is in place. It records every issue Mago reports then, not only those
+entries', so review the file, and list what it hides with `vendor/bin/mago analyze --ignore-baseline`), `excludePaths.analyse` (Mago's excludes would drop the symbols too),
+scanned files a phpcs exclusion or an `excludePaths` entry drops, `excludePaths` patterns without a `*` (Mago would read them as paths), `ignoreErrors` paths naming the
+project root or outside it or containing `/**/`, absolute `excludePaths` patterns that start with `*`, `?` or `[` once made relative, `fileExtensions` when the ruleset sets the paths (`[source] extensions` would change what is linted), identifiers with no known Mago code, level 6's
+missing-type checks (Mago's `check-missing-type-hints` wants native types), levels below 5,
+`dynamicConstantNames`, `universalObjectCratesClasses`, early-terminating calls, and custom rules and
+extensions.
+
+Converted with a warning: `excludePaths` and `ignoreErrors` paths when the ruleset sets `case-insensitive`
+globs (Mago then matches them case-insensitively too), and identifiers whose Mago codes also report other
+identifiers (the ignore hides those too).
+
+Mago has one analyzer config per project. A project that ran PHPStan per directory at different
+levels converts each config on its own and merges them, scoping ignore entries with `in`. A config
+whose output extends `wordpress-analyzer.mago.toml` ignores those codes everywhere: copy the preset's
+ignore entries in, scoped with `in`, and drop it from `extends` (keep the lint preset).
 
 ## Converting phpcs comments to Mago pragmas
 
