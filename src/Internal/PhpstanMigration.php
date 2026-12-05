@@ -137,6 +137,7 @@ final class PhpstanMigration
         'parameter.defaultValue' => ['invalid-parameter-default-value'],
         'parameter.phpDocType' => ['docblock-type-mismatch'],
         'parameterByRef.type' => ['reference-constraint-violation'],
+        'phpstanWP.wpConstant.fetch' => ['rlorenzo/mago-wordpress/wp-constant-fetch'],
         'property.defaultValue' => ['invalid-property-default-value'],
         'property.nonObject' => ['invalid-property-access'],
         'property.notFound' => ['non-existent-property', 'non-documented-property'],
