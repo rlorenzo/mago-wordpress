@@ -116,6 +116,8 @@ callback's parameter count against `$accepted_args`, and that an action callback
 filter callback returns a value. It reports the WordPress constants a function replaces (`DOING_AJAX`
 for `wp_doing_ajax()`, `WP_CONTENT_URL` for `content_url()`, and 30 more) as
 `rlorenzo/mago-wordpress/wp-constant-fetch`, with phpstan-wordpress's list and messages.
+And it checks the docblock before `apply_filters()` and `do_action()`: one `@param` per argument after the
+hook name (`hook-docs-param-count`), each parseable and not named `$this` (`hook-docs-param-syntax`).
 
 Coming from PHPStan, `migrate` converts `phpstan.neon` too ([Migrating](docs/migrating.md#phpstan-configs)),
 or extend `wordpress-analyzer.mago.toml` by hand. The preset ignores what PHPStan reports only at
@@ -130,8 +132,8 @@ extends = [
 ]
 ```
 
-The rest of szepeviktor/phpstan-wordpress (hook docblock checks, `apply_filters()` typing, its return
-type extensions) is not ported yet.
+The rest of szepeviktor/phpstan-wordpress (the hook docblock's `@param` types against the arguments,
+`apply_filters()` typing, its return type extensions) is not ported yet.
 
 ## Docs
 
