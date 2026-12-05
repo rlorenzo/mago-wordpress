@@ -115,7 +115,8 @@ The plugin also checks `add_action()` and `add_filter()` callbacks, as phpstan-w
 callback's parameter count against `$accepted_args`, and that an action callback returns nothing and a
 filter callback returns a value.
 
-Coming from PHPStan, also extend `wordpress-analyzer.mago.toml`. It ignores what PHPStan reports only at
+Coming from PHPStan, `migrate` converts `phpstan.neon` too ([Migrating](docs/migrating.md#phpstan-configs)),
+or extend `wordpress-analyzer.mago.toml` by hand. The preset ignores what PHPStan reports only at
 level 7 and above (`mixed`, nullable and partly wrong union types), grouped by level so you can tighten it,
 the checks that trust docblock types (as WordPress core's own PHPStan setup does), and the checks PHPStan
 doesn't make at all:
@@ -135,7 +136,7 @@ type extensions) is not ported yet.
 - [Rules](docs/rules.md): every rule with its level and autofix.
 - [Configuration](docs/configuration.md): every setting, the `phpcs.xml` fallback and suppression comments.
 - [Formatting](docs/formatting.md): the preset and what still differs from WPCS.
-- [Migrating from phpcs](docs/migrating.md): what `migrate` converts and what it can't.
+- [Migrating from phpcs and PHPStan](docs/migrating.md): what `migrate` converts and what it can't.
 - [Adopting](docs/adopting.md): moving a phpcs project over, step by step, with CI and hooks.
 - [WPCS coverage](docs/wpcs-coverage.md): Mago's own WordPress rules, `WordPress-Docs`, the generic sniffs, and what isn't ported.
 - [Benchmarks](docs/benchmarks.md): method and full results.
