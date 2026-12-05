@@ -94,6 +94,16 @@ final class HookCallbackRule implements NodeAnalysisHook
             return;
         }
 
+        // An unqualified call in a namespace falls back to WordPress's only if no local function exists.
+        if (
+            $resolved !== null
+            && !$resolved->imported
+            && str_contains($resolved->name, '\\')
+            && $context->codebase->functionExists($resolved->name)
+        ) {
+            return;
+        }
+
         $types = self::argumentTypes($call, $context->argumentTypes);
         $callback = $types[self::CALLBACK] ?? null;
         $signature = $callback === null ? null : self::signature($callback, $context->codebase);
