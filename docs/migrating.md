@@ -147,6 +147,12 @@ Mago core rule, which has no message codes):
   `prepared-sql`, `no-direct-db-query`, `no-db-schema-change`, `require-preg-quote-delimiter`,
   `array-style`, `no-shorthand-ternary`, `no-redundant-final`, `no-redundant-string-concat`, `prefer-while-loop`) is
   retargeted to the `wordpress/*` or `generic/*` rule and recounted.
+- `@phpstan-ignore-line`, `@phpstan-ignore-next-line` and `@phpstan-ignore <identifiers> (<reason>)`,
+  which Mago doesn't read, become `@mago-expect analysis:<code>` for the issues one `mago analyze` run
+  reports on the line they cover (`@phpstan-ignore` covers the next line when alone on its line). When
+  every listed identifier has a known Mago code (the [PHPStan configs](#phpstan-configs) map), only
+  those codes are taken. One that covers nothing is dropped, as above; `--write` re-runs `mago
+  analyze` and fails on any analysis pragma left unfulfilled.
 
 `--write` then lints again with phpcs comments ignored and compares with the first run that honoured
 them. When every file has the same issues and no pragma is unfulfilled, it says to set

@@ -112,7 +112,9 @@ final class CommentConversion
 
                 $claim[$rule] = ($claim[$rule] ?? 0) + $count;
                 $this->claimed[$rule] = ($this->claimed[$rule] ?? 0) + $count;
-                $this->extra[$rule] = ($this->extra[$rule] ?? 0) + $count - min($count, $suppressed);
+                if (!str_starts_with($rule, 'analysis:')) {
+                    $this->extra[$rule] = ($this->extra[$rule] ?? 0) + $count - min($count, $suppressed);
+                }
                 $this->pending[$line][$rule] -= $count;
                 if ($this->suppressed !== null) {
                     $this->suppressed[$line][$rule] = $suppressed - min($count, $suppressed);
@@ -165,16 +167,32 @@ final class CommentConversion
             return 1;
         }
 
+        $files = self::files($mago, $paths, array_keys($before));
+        // Mago doesn't read PHPStan's comments, so one analyze run shows what each one covers.
+        $analysis = null;
+        foreach ($files as $file) {
+            if (str_contains((string) file_get_contents("{$cwd}/{$file}"), '@phpstan-ignore')) {
+                $analysis = self::lint($mago, $paths, ignorePhpcs: true, tool: 'analyze');
+                if ($analysis === null) {
+                    fwrite(STDERR, data: "mago analyze did not finish; nothing was converted.\n");
+
+                    return 1;
+                }
+
+                break;
+            }
+        }
+
         $counts = array_fill_keys(self::KINDS, value: 0);
         $claimed = [];
         $extra = [];
-        foreach (self::files($mago, $paths, array_keys($before)) as $file) {
+        foreach ($files as $file) {
             $source = (string) file_get_contents("{$cwd}/{$file}");
-            if (!preg_match('/phpcs:|@codingStandards|@mago-(?:expect|ignore)/i', $source)) {
+            if (!preg_match('/phpcs:|@codingStandards|@mago-(?:expect|ignore)|@phpstan-ignore/i', $source)) {
                 continue;
             }
 
-            $result = self::convert($source, $before[$file] ?? [], $honored[$file] ?? []);
+            $result = self::convert($source, $before[$file] ?? [], $honored[$file] ?? [], $analysis[$file] ?? []);
             foreach ($result['notes'] as [$line, $kind, $text]) {
                 echo "{$file}:{$line}: {$kind}: {$text}\n";
                 $counts[$kind]++;
@@ -199,8 +217,24 @@ final class CommentConversion
         }
 
         $after = self::lint($mago, $paths, ignorePhpcs: true);
+        $status = $after === null ? 1 : self::verify($honored, $after, $claimed, $extra);
+        // The analysis pragmas must fire too.
+        $analyzed = $analysis === null ? [] : self::lint($mago, $paths, ignorePhpcs: true, tool: 'analyze');
+        if ($analyzed === null) {
+            fwrite(STDERR, data: "mago analyze did not finish; the analysis pragmas are unchecked.\n");
+            $analyzed = [];
+            $status = 1;
+        }
+        foreach ($analyzed as $file => $issues) {
+            foreach ($issues as [$line, $code]) {
+                if ($code === 'unfulfilled-expect' && array_key_exists($file, $claimed)) {
+                    fwrite(STDERR, "{$file}:{$line}: unfulfilled-expect (mago analyze)\n");
+                    $status = 1;
+                }
+            }
+        }
 
-        return $after === null ? 1 : self::verify($honored, $after, $claimed, $extra);
+        return $status;
     }
 
     /**
@@ -209,11 +243,18 @@ final class CommentConversion
      *
      * @param list<array{int, string}> $issues
      * @param null|list<array{int, string}> $honored
+     * @param list<array{int, string}> $analysis [line, code] from `mago analyze`, for `@phpstan-ignore` comments
      * @return Result
      */
-    public static function convert(string $source, array $issues, ?array $honored = null): array
+    public static function convert(string $source, array $issues, ?array $honored = null, array $analysis = []): array
     {
         $pending = self::perLine($issues);
+        foreach (self::perLine($analysis) as $line => $codes) {
+            foreach ($codes as $code => $count) {
+                $pending[$line]["analysis:{$code}"] = $count;
+            }
+        }
+
         $suppressed = null;
         if ($honored !== null) {
             $suppressed = $pending;
@@ -245,13 +286,15 @@ final class CommentConversion
                         "{$text} (no file-level pragma in Mago; exclude the file in mago.toml instead)",
                     );
                 } elseif ($kind === 'ignore') {
-                    $coverage = $own ? self::statement($state->lines, $line + 1) : [$line];
-                    $claim = $state->take(
-                        $coverage,
-                        static fn(string $rule): bool => self::matches($codes, $rule),
-                        phpcs: true,
-                    );
-                    self::replace($state, [$line, $piece, $own], $claim, $reason);
+                    if (!self::continues($state, $line, $piece)) {
+                        $coverage = $own ? self::statement($state->lines, $line + 1) : [$line];
+                        $claim = $state->take(
+                            $coverage,
+                            static fn(string $rule): bool => self::matches($codes, $rule),
+                            phpcs: true,
+                        );
+                        self::replace($state, [$line, $piece, $own], $claim, $reason);
+                    }
                 } elseif ($kind === 'disable') {
                     $regions[] = [$line, $piece, $own, $codes, $reason];
                 } else {
@@ -261,6 +304,14 @@ final class CommentConversion
                             unset($regions[$index]);
                         }
                     }
+                }
+
+                continue;
+            }
+
+            if (preg_match('/^@phpstan-ignore(-next-line|-line)?\b(.*)$/', $text, $match) === 1) {
+                if (!self::continues($state, $line, $piece)) {
+                    self::phpstan($state, [$line, $piece, $doc], $match[1], $match[2]);
                 }
 
                 continue;
@@ -329,6 +380,21 @@ final class CommentConversion
                 return false;
             }
         }
+
+        return true;
+    }
+
+    /**
+     * Rewriting only the first line of a comment that continues would leave its closing behind: noted,
+     * and checked before claiming issues, so another comment may still claim them.
+     */
+    private static function continues(self $state, int $line, string $piece): bool
+    {
+        if (!str_starts_with($piece, '/*') || str_contains($piece, '*/')) {
+            return false;
+        }
+
+        $state->note($line, 'not convertible', trim($piece));
 
         return true;
     }
@@ -532,11 +598,63 @@ final class CommentConversion
     }
 
     /**
-     * A comment in the style of $piece, keeping the whitespace that followed it.
+     * A PHPStan ignore comment: `-line` covers its own line, `-next-line` the line after the comment,
+     * and `@phpstan-ignore` the line after it when alone on its line, else its own. Becomes a pragma for
+     * the issues `mago analyze` reports there: of the codes the listed identifiers map to when they all
+     * map, else all of them (Mago's codes are not PHPStan's identifiers).
+     *
+     * @param array{int, string, bool} $comment line, comment text, in a docblock
+     */
+    private static function phpstan(self $state, array $comment, string $kind, string $rest): void
+    {
+        [$line, $piece, $doc] = $comment;
+        // The legacy forms take no identifiers: what follows is a reason. Otherwise each identifier
+        // may carry its own `(reason)`, which may nest parentheses.
+        preg_match_all('/\(((?:[^()]|\((?1)\))*)\)/', $rest, $reasons);
+        $reason = $kind === '' ? implode('; ', array_filter(array_map(trim(...), $reasons[1]))) : trim($rest);
+        $codes = [];
+        $identifiers = $kind === '' ? trim(preg_replace('/(\((?:[^()]|(?1))*\))|\(.*$/', '', $rest) ?? '') : '';
+        foreach (preg_split('/\s*,\s*/', $identifiers) ?: [] as $identifier) {
+            $codes = $identifier === ''
+                ? $codes
+                : [...$codes, ...(PhpstanMigration::IDENTIFIERS[$identifier] ?? [null])];
+        }
+
+        $last = $line;
+        while ($doc && !str_contains((string) $state->lines[$last - 1], '*/') && $last < count($state->lines)) {
+            $last++;
+        }
+
+        $text = (string) $state->lines[$line - 1];
+        // A docblock may run on to later lines; it is standalone when no code precedes it, nor follows
+        // it on the line where it closes.
+        $own =
+            trim($text) === trim($piece)
+            || $doc
+            && str_starts_with(ltrim($text), ltrim($piece))
+            && (!str_contains($piece, '*/') || trim(substr(ltrim($text), strlen(ltrim($piece)))) === '');
+        $covered = $kind === '-line' || $kind === '' && !$own ? $line : $last + 1;
+        $claim = $state->take(
+            [$covered],
+            static fn(string $rule): bool => (
+                str_starts_with($rule, 'analysis:')
+                && ($codes === [] || in_array(null, $codes, strict: true) || in_array(substr($rule, 9), $codes, true))
+            ),
+        );
+        self::replace($state, [$line, $piece, $own && !$doc], $claim, $reason);
+    }
+
+    /**
+     * A comment in the style of $piece, keeping the whitespace that followed it. A docblock stays one,
+     * so the lint issues it had (and its attachment) don't change.
      */
     private static function comment(string $piece, string $text): string
     {
-        $comment = str_starts_with($piece, '/*') ? "/* {$text} */" : "// {$text}";
+        $comment = match (true) {
+            str_starts_with($piece, '/**') => "/** {$text} */",
+            str_starts_with($piece, '/*') => "/* {$text} */",
+            default => "// {$text}",
+        };
 
         return $comment . substr($piece, strlen(rtrim($piece)));
     }
@@ -718,7 +836,7 @@ final class CommentConversion
     {
         $codes = [];
         foreach ($claim as $rule => $count) {
-            $codes[] = "lint:{$rule}" . ($count > 1 ? "({$count})" : '');
+            $codes[] = (str_contains($rule, ':') ? $rule : "lint:{$rule}") . ($count > 1 ? "({$count})" : '');
         }
 
         return implode(', ', $codes);
@@ -891,13 +1009,18 @@ final class CommentConversion
      * @param list<string> $paths
      * @return null|array<string, list<array{int, string}>>
      */
-    public static function lint(string $mago, array $paths, bool $ignorePhpcs, string $cwd = ''): ?array
-    {
+    public static function lint(
+        string $mago,
+        array $paths,
+        bool $ignorePhpcs,
+        string $cwd = '',
+        string $tool = 'lint',
+    ): ?array {
         putenv($ignorePhpcs ? self::ENV . '=1' : self::ENV);
         $command =
             ($cwd === '' ? '' : 'cd ' . escapeshellarg($cwd) . ' && ')
             . escapeshellarg($mago)
-            . ' lint --ignore-baseline --reporting-format json';
+            . " {$tool} --ignore-baseline --reporting-format json";
         foreach ($paths as $path) {
             $command .= ' ' . escapeshellarg($path);
         }

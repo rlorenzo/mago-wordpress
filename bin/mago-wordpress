@@ -53,9 +53,10 @@ if ($command === null) {
 
         format: formats PHP files for WordPress (`mago-wordpress format --help` for details).
 
-        convert-comments: converts phpcs:ignore/disable comments, and @mago-expect pragmas naming superseded
-        core rules, into @mago-expect pragmas counted from a lint run. Prints a per-comment
-        report by default; --write applies it and re-lints to check the result.
+        convert-comments: converts phpcs:ignore/disable comments, @phpstan-ignore comments, and @mago-expect
+        pragmas naming superseded core rules, into @mago-expect pragmas counted from a lint (and,
+        for @phpstan-ignore, analyze) run. Prints a per-comment report by default; --write applies
+        it and re-runs them to check the result.
 
         USAGE);
     exit(($args[0] ?? '') === '--help' ? 0 : 2);

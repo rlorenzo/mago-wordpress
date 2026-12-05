@@ -428,4 +428,105 @@ final class CommentConversionTest extends TestCase
         self::assertStringContainsString('fixture.php:6:8:warning - unfulfilled-expect', $output);
         self::assertStringContainsString('fixture.php:10:', $output, 'a one-line block pragma misses inline HTML');
     }
+
+    public function testPhpstanIgnoreCommentsBecomeAnalysisPragmas(): void
+    {
+        $source = <<<'PHP'
+            <?php
+            $a = foo(); // @phpstan-ignore-line
+            // @phpstan-ignore-next-line
+            $b = bar($a);
+            /** @phpstan-ignore argument.type (legacy caller) */
+            baz($b);
+            $c = 1; // @phpstan-ignore variable.undefined
+            // @phpstan-ignore-next-line
+            $d = 2;
+            PHP;
+
+        $result = CommentConversion::convert($source, [], null, [
+            [2, 'non-existent-function'],
+            [4, 'non-existent-function'],
+            [4, 'mixed-argument'],
+            [6, 'invalid-argument'],
+            [6, 'non-existent-function'],
+            [7, 'mixed-assignment'],
+        ]);
+
+        self::assertSame(<<<'PHP'
+            <?php
+            $a = foo(); // @mago-expect analysis:non-existent-function
+            // @mago-expect analysis:non-existent-function, analysis:mixed-argument
+            $b = bar($a);
+            /** @mago-expect analysis:invalid-argument -- legacy caller */
+            baz($b);
+            $c = 1;
+            $d = 2;
+            PHP, $result['source']);
+    }
+
+    public function testPhpstanIgnoreReasonsDocblocksAfterCodeAndMultilineComments(): void
+    {
+        $source = <<<'PHP'
+            <?php
+            // @phpstan-ignore variable.undefined (legacy variable), argument.type (legacy argument)
+            foo($x);
+            $a = $missing; /** @phpstan-ignore variable.undefined */
+            /** @phpstan-ignore argument.type
+             * Legacy caller.
+             */
+            foo($a);
+            PHP;
+
+        $result = CommentConversion::convert($source, [], null, [
+            [3, 'undefined-variable'],
+            [3, 'invalid-argument'],
+            [4, 'undefined-variable'],
+            [8, 'invalid-argument'],
+        ]);
+
+        self::assertSame(<<<'PHP'
+            <?php
+            // @mago-expect analysis:undefined-variable, analysis:invalid-argument -- legacy variable; legacy argument
+            foo($x);
+            $a = $missing; /** @mago-expect analysis:undefined-variable */
+            /** @phpstan-ignore argument.type
+             * Legacy caller.
+             */
+            foo($a);
+            PHP, $result['source']);
+        self::assertContains([5, 'not convertible', '/** @phpstan-ignore argument.type'], $result['notes']);
+    }
+
+    public function testPhpstanIgnoreLegacyReasonsNestedReasonsAndDocblocksBeforeCode(): void
+    {
+        $source = <<<'PHP'
+            <?php
+            $a = foo(); // @phpstan-ignore-line argument.type
+            // @phpstan-ignore variable.undefined (legacy (compatibility))
+            bar($x);
+            /** @phpstan-ignore variable.undefined */ $b = $missing;
+            /** @phpstan-ignore argument.type
+             */
+            foo(1); // @phpstan-ignore argument.type
+            PHP;
+
+        $result = CommentConversion::convert($source, [], null, [
+            [2, 'non-existent-function'],
+            [4, 'undefined-variable'],
+            [4, 'non-existent-function'],
+            [5, 'undefined-variable'],
+            [8, 'invalid-argument'],
+        ]);
+
+        self::assertSame(<<<'PHP'
+            <?php
+            $a = foo(); // @mago-expect analysis:non-existent-function -- argument.type
+            // @mago-expect analysis:undefined-variable -- legacy (compatibility)
+            bar($x);
+            /** @mago-expect analysis:undefined-variable */ $b = $missing;
+            /** @phpstan-ignore argument.type
+             */
+            foo(1); // @mago-expect analysis:invalid-argument
+            PHP, $result['source']);
+    }
 }
