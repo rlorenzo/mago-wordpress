@@ -118,6 +118,8 @@ for `wp_doing_ajax()`, `WP_CONTENT_URL` for `content_url()`, and 30 more) as
 `rlorenzo/mago-wordpress/wp-constant-fetch`, with phpstan-wordpress's list and messages.
 And it checks the docblock before `apply_filters()` and `do_action()`: one `@param` per argument after the
 hook name (`hook-docs-param-count`), each parseable and not named `$this` (`hook-docs-param-syntax`).
+The test suite's `assertWPError()` and `assertNotWPError()` narrow their argument, and
+`IXR_Server::output()` never returns.
 
 Coming from PHPStan, `migrate` converts `phpstan.neon` too ([Migrating](docs/migrating.md#phpstan-configs)),
 or extend `wordpress-analyzer.mago.toml` by hand. The preset ignores what PHPStan reports only at

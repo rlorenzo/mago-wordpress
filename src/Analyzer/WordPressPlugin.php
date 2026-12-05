@@ -24,8 +24,8 @@ use function is_string;
  * stub added here wins over the same declaration found through `includes`.
  *
  * Also checks hook callbacks (HookCallbackRule), hook docblocks (HookDocsRule, without its type check)
- * and constants a function replaces (WpConstantFetchRule). Not ported yet: phpstan-wordpress's return
- * type extensions and `assertWPError` narrowing.
+ * and constants a function replaces (WpConstantFetchRule), and narrows `assertWPError()`
+ * (AssertWpErrorProvider) and `IXR_Server::output()` as never returning (NeverReturnsProvider). Not ported yet: phpstan-wordpress's return type extensions.
  */
 final class WordPressPlugin implements Plugin, InitializationHook
 {
@@ -47,6 +47,8 @@ final class WordPressPlugin implements Plugin, InitializationHook
         $registry->registerNodeAnalysisHook(new HookCallbackRule());
         $registry->registerNodeAnalysisHook(new WpConstantFetchRule());
         $registry->registerNodeAnalysisHook(new HookDocsRule());
+        $registry->registerMethodAssertionProvider(new AssertWpErrorProvider());
+        $registry->registerMethodReturnTypeProvider(new NeverReturnsProvider());
     }
 
     public function initialize(InitializationContext $context): void
