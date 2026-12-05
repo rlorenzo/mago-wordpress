@@ -23,9 +23,9 @@ use function is_string;
  * a project needs no `[source] includes` entry (one under an excluded `vendor/` would be dropped). A
  * stub added here wins over the same declaration found through `includes`.
  *
- * Also checks hook callbacks (HookCallbackRule) and constants a function replaces (WpConstantFetchRule).
- * Not ported yet: phpstan-wordpress's return type extensions, hook docblock rule and `assertWPError`
- * narrowing.
+ * Also checks hook callbacks (HookCallbackRule), hook docblocks (HookDocsRule, without its type check)
+ * and constants a function replaces (WpConstantFetchRule). Not ported yet: phpstan-wordpress's return
+ * type extensions and `assertWPError` narrowing.
  */
 final class WordPressPlugin implements Plugin, InitializationHook
 {
@@ -46,6 +46,7 @@ final class WordPressPlugin implements Plugin, InitializationHook
         $registry->registerInitializationHook($this);
         $registry->registerNodeAnalysisHook(new HookCallbackRule());
         $registry->registerNodeAnalysisHook(new WpConstantFetchRule());
+        $registry->registerNodeAnalysisHook(new HookDocsRule());
     }
 
     public function initialize(InitializationContext $context): void

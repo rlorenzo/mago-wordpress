@@ -83,24 +83,32 @@ final class HookCallbackRule implements NodeAnalysisHook
         ];
     }
 
-    public function analyze(NodeAnalysisContext $context): void
+    /**
+     * The lowercased global function a call reaches: an aliased import (`use function add_action as
+     * on;`) under its real name, and null for an unqualified call in a namespace that has a function
+     * of that name (PHP falls back to the global one only if it doesn't).
+     */
+    public static function globalName(NodeAnalysisContext $context, CallExpression $call): ?string
     {
-        $call = CallExpression::fromNode($context->source, $context->node);
-        // An aliased import (`use function add_action as on;`) is checked under its real name.
         $resolved = $context->source->getResolvedName($context->node);
-        $written = $resolved !== null && $resolved->imported ? $resolved->name : $call->getName($context->source);
-        $name = strtolower(ltrim((string) $written, '\\'));
-        if ($name !== 'add_action' && $name !== 'add_filter') {
-            return;
-        }
-
-        // An unqualified call in a namespace falls back to WordPress's only if no local function exists.
         if (
             $resolved !== null
             && !$resolved->imported
             && str_contains($resolved->name, '\\')
             && $context->codebase->functionExists($resolved->name)
         ) {
+            return null;
+        }
+        $written = $resolved !== null && $resolved->imported ? $resolved->name : $call->getName($context->source);
+
+        return strtolower(ltrim((string) $written, '\\'));
+    }
+
+    public function analyze(NodeAnalysisContext $context): void
+    {
+        $call = CallExpression::fromNode($context->source, $context->node);
+        $name = self::globalName($context, $call);
+        if ($name !== 'add_action' && $name !== 'add_filter') {
             return;
         }
 

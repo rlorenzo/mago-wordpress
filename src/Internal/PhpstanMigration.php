@@ -134,9 +134,12 @@ final class PhpstanMigration
         'nullCoalesce.expr' => ['redundant-null-coalesce'],
         'offsetAccess.nonOffsetAccessible' => ['invalid-array-access'],
         'outOfClass.self' => ['self-outside-class-scope'],
+        'paramTag.count' => ['rlorenzo/mago-wordpress/hook-docs-param-count'],
         'parameter.defaultValue' => ['invalid-parameter-default-value'],
         'parameter.phpDocType' => ['docblock-type-mismatch'],
         'parameterByRef.type' => ['reference-constraint-violation'],
+        // phpDoc.parseError is mostly docblocks Mago tolerates; only HookDocsRule's share maps.
+        'phpDoc.parseError' => ['rlorenzo/mago-wordpress/hook-docs-param-syntax'],
         'phpstanWP.wpConstant.fetch' => ['rlorenzo/mago-wordpress/wp-constant-fetch'],
         'property.defaultValue' => ['invalid-property-default-value'],
         'property.nonObject' => ['invalid-property-access'],
