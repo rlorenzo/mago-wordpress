@@ -63,3 +63,35 @@ use function in_array;
 
 // parenthesized_true_is_ok
 in_array(1, ['1', 1, true], (true));
+
+// multiline_false_reports_after_the_comma_as_wpcs_does
+in_array(
+    $needle,
+    // @mago-expect lint:wordpress/strict-in-array
+    $haystack,
+    false
+);
+
+// multiline_false_ignored_on_the_reported_line
+in_array(
+    $needle,
+    $haystack, // phpcs:ignore WordPress.PHP.StrictInArray.FoundNonStrictFalse
+    false
+);
+
+// comment_punctuation_is_not_the_delimiter
+in_array(
+    $needle,
+    $haystack, // phpcs:ignore WordPress.PHP.StrictInArray.FoundNonStrictFalse
+    // Deliberately loose: types differ.
+    false
+);
+
+// named_false_reports_after_the_colon
+in_array(
+    $needle,
+    $haystack,
+    // @mago-expect lint:wordpress/strict-in-array
+    strict: /* comment */
+        false
+);
