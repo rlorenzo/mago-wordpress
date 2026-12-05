@@ -35,13 +35,22 @@ final class FormatCommandTest extends TestCase
 
     protected function tearDown(): void
     {
-        // The test links the package under vendor/: remove that tree before the trait removes the rest.
-        foreach (['vendor/rlorenzo/mago-wordpress', 'vendor/rlorenzo', 'vendor'] as $path) {
+        // The tests link the package under vendor/ and write config/: remove those trees before the trait removes the rest.
+        foreach ([
+            'vendor/rlorenzo/mago-wordpress',
+            'vendor/rlorenzo',
+            'vendor',
+            'config/current.toml',
+            'config/base.toml',
+            'config',
+        ] as $path) {
             $path = "{$this->directory}/{$path}";
             if (is_link($path)) {
                 unlink($path);
             } elseif (is_dir($path)) {
                 rmdir($path);
+            } elseif (is_file($path)) {
+                unlink($path);
             }
         }
 
@@ -116,6 +125,29 @@ final class FormatCommandTest extends TestCase
         self::assertStringContainsString('broken.php: left unformatted: formatting adds ', $output);
         self::assertStringContainsString('wordpress/wp-i18n', $output);
         self::assertSame($source, file_get_contents("{$this->directory}/broken.php"));
+
+        [$status, $output] = $this->format('--check');
+        self::assertSame(0, $status, $output);
+    }
+
+    /**
+     * `--check` copies a project-local config that `extends` names into its temporary project, at
+     * the path it is named by (here a symlink), past a `]` in a comment.
+     */
+    public function testCheckCopiesLocalExtends(): void
+    {
+        $this->project();
+        $root = dirname(__DIR__, levels: 2);
+        mkdir("{$this->directory}/config");
+        file_put_contents("{$this->directory}/config/base.toml", data: "php-version = \"8.1\"\n");
+        symlink('base.toml', "{$this->directory}/config/current.toml");
+        file_put_contents(
+            "{$this->directory}/mago.toml",
+            "extends = [\n    # [shared]\n    "
+            . json_encode("{$root}/wordpress.mago.toml", flags: JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES)
+            . ",\n    \"config/current.toml\",\n]\n[source]\npaths = [\".\"]\nexcludes = [\"vendor/**\"]\n",
+        );
+        file_put_contents("{$this->directory}/ok.php", data: "<?php\necho 'ok';\n");
 
         [$status, $output] = $this->format('--check');
         self::assertSame(0, $status, $output);
