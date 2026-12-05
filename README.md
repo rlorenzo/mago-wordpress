@@ -113,7 +113,9 @@ typed `bool`/`string`/`int`, not their example values.
 
 The plugin also checks `add_action()` and `add_filter()` callbacks, as phpstan-wordpress does: the
 callback's parameter count against `$accepted_args`, and that an action callback returns nothing and a
-filter callback returns a value.
+filter callback returns a value. It reports the WordPress constants a function replaces (`DOING_AJAX`
+for `wp_doing_ajax()`, `WP_CONTENT_URL` for `content_url()`, and 30 more) as
+`rlorenzo/mago-wordpress/wp-constant-fetch`, with phpstan-wordpress's list and messages.
 
 Coming from PHPStan, `migrate` converts `phpstan.neon` too ([Migrating](docs/migrating.md#phpstan-configs)),
 or extend `wordpress-analyzer.mago.toml` by hand. The preset ignores what PHPStan reports only at
