@@ -202,7 +202,7 @@ use const STDERR;
  */
 final class WordPressExtension
 {
-    private const VERSION = '1.7.0';
+    private const VERSION = '1.8.0';
 
     private function __construct() {}
 
