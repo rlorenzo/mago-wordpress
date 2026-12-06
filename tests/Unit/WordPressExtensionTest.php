@@ -45,7 +45,7 @@ final class WordPressExtensionTest extends TestCase
 
         self::assertSame('rlorenzo/mago-wordpress', $extension->identifier);
         self::assertSame('WordPress', $extension->name);
-        self::assertSame('1.7.0', $extension->version);
+        self::assertSame('1.8.0', $extension->version);
         self::assertCount(1, $extension->analyzerPlugins);
         self::assertInstanceOf(WordPressPlugin::class, $extension->analyzerPlugins[0]);
         self::assertNull($extension->workerReducer);
