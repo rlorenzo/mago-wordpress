@@ -160,6 +160,14 @@ them. When every file has the same issues and no pragma is unfulfilled, it says 
 from then on. Otherwise it lists each file and rule a phpcs comment still suppresses, exits 1 and
 says to keep the setting on until those comments are replaced by hand.
 
+The layout rules treat a `@mago-expect` or `@mago-ignore` comment as phpcs treats a `phpcs:ignore`
+comment: not as content. So `function f() { // @mago-expect ...` stays as clean as the
+`phpcs:ignore` it replaced. Dropping a comment, or keeping its reason as a plain comment, can still
+change what a sniff sees. For example, a `// phpcs:enable` between a docblock and its function hides
+the docblock from `generic/function-comment`, and a plain comment counts for `generic/inline-comment`.
+`--write` lists such lines like any other difference. On wordpress-develop's `src/`, 7 of its phpcs
+comments are like this.
+
 On bcap_website's 67 phpcs comments: 44 converted, 8 regions (16 comments),
 6 kept as plain comments, 1 dropped, and zero `unfulfilled-expect` afterwards.
 

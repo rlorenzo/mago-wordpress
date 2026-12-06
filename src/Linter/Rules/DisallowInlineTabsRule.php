@@ -14,6 +14,7 @@ use Mago\Sdk\Span;
 use Mago\Sdk\Syntax\NodeKind;
 use PhpToken;
 use Rlorenzo\MagoWordPress\Internal\FileTokens;
+use Rlorenzo\MagoWordPress\Internal\PhpcsComments;
 use Rlorenzo\MagoWordPress\Internal\Report;
 
 use function explode;
@@ -95,9 +96,7 @@ final class DisallowInlineTabsRule implements Rule
     /** A `phpcs:ignore`, `phpcs:disable` ... comment: phpcs makes it a token of its own, which the sniff does not read. */
     private static function isAnnotation(PhpToken $token): bool
     {
-        return (
-            preg_match('~^(?://|\#|/\*+)\s*@?phpcs:(?:ignore|ignoreFile|disable|enable|set)\b~i', $token->text) === 1
-        );
+        return PhpcsComments::isInstruction($token->text);
     }
 
     /** Whitespace between tokens: only the part on the line the token starts on, unless it starts the line. */

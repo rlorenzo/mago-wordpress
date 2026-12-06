@@ -275,10 +275,7 @@ final class FunctionTokens
     /** A `// phpcs:ignore` style comment, which phpcs gives a token type of its own. */
     public static function isPhpcsAnnotation(PhpcsToken $token): bool
     {
-        return (
-            isset(self::COMMENTS[$token->code])
-            && preg_match('~^(?://|\#|/\*+)\s*@?phpcs:(?:ignore|ignoreFile|disable|enable|set)\b~i', $token->text) === 1
-        );
+        return isset(self::COMMENTS[$token->code]) && PhpcsComments::isInstruction($token->text);
     }
 
     /**

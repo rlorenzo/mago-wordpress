@@ -9,6 +9,7 @@ use Mago\Sdk\Syntax\SourceFile;
 use Mago\Sdk\Syntax\TriviaKind;
 
 use function ltrim;
+use function preg_match;
 use function preg_split;
 use function rtrim;
 use function str_starts_with;
@@ -84,14 +85,31 @@ final class PhpcsComments
     /** A comment phpcs turns into a T_PHPCS_* token. */
     public static function isInstruction(string $text): bool
     {
-        $text = strtolower(rtrim(ltrim($text, " \t/*#"), " */\t\r\n"));
-        $text = str_starts_with($text, '@phpcs:') ? substr($text, 1) : $text;
-        foreach (['phpcs:set', 'phpcs:ignorefile', 'phpcs:disable', 'phpcs:enable', 'phpcs:ignore'] as $prefix) {
-            if (str_starts_with($text, $prefix)) {
-                return true;
-            }
+        return self::instruction($text) !== null;
+    }
+
+    /**
+     * The T_PHPCS_* token phpcs makes of a comment (or a docblock line), or null. A `@mago-expect` or
+     * `@mago-ignore` pragma counts as `T_PHPCS_IGNORE`: it takes the place of a `phpcs:ignore` comment
+     * (`convert-comments` writes one where the other was), so the rules must not see it as content
+     * either, or converting a comment would raise issues the phpcs comment did not.
+     */
+    public static function instruction(string $text): ?string
+    {
+        $text = strtolower(ltrim($text, " \t/*#"));
+        if (preg_match('/^@mago-(?:expect|ignore)\b/', $text) === 1) {
+            return 'T_PHPCS_IGNORE';
         }
 
-        return false;
+        $text = str_starts_with($text, '@phpcs:') ? substr($text, 1) : $text;
+
+        return match (true) {
+            str_starts_with($text, 'phpcs:set') => 'T_PHPCS_SET',
+            str_starts_with($text, 'phpcs:ignorefile') => 'T_PHPCS_IGNORE_FILE',
+            str_starts_with($text, 'phpcs:disable') => 'T_PHPCS_DISABLE',
+            str_starts_with($text, 'phpcs:enable') => 'T_PHPCS_ENABLE',
+            str_starts_with($text, 'phpcs:ignore') => 'T_PHPCS_IGNORE',
+            default => null,
+        };
     }
 }
