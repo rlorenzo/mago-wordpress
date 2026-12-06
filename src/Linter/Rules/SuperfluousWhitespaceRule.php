@@ -14,6 +14,7 @@ use Mago\Sdk\Span;
 use Mago\Sdk\Syntax\NodeKind;
 use PhpToken;
 use Rlorenzo\MagoWordPress\Internal\FileTokens;
+use Rlorenzo\MagoWordPress\Internal\PhpcsComments;
 use Rlorenzo\MagoWordPress\Internal\Report;
 
 use function array_pop;
@@ -52,8 +53,6 @@ use const T_WHITESPACE;
 final class SuperfluousWhitespaceRule implements Rule
 {
     private const SNIFF = 'Squiz.WhiteSpace.SuperfluousWhitespace';
-
-    private const ANNOTATION = '~^(?://|\#)\s*@?phpcs:(?:ignore|ignoreFile|disable|enable|set)\b~i';
 
     private const OTHER_BODY = 0;
 
@@ -116,10 +115,11 @@ final class SuperfluousWhitespaceRule implements Rule
 
             if ($id === T_COMMENT || $id === T_DOC_COMMENT) {
                 $this->endLines($context, $text, $token, $index === ($count - 1), false);
-                $annotation =
-                    $id === T_COMMENT && preg_match(self::ANNOTATION, $token->text) === 1
-                        ? $token->pos === 0 || $text[$token->pos - 1] === "\n"
-                        : null;
+                $annotation = $id === T_COMMENT
+                && !str_starts_with($token->text, '/*')
+                && PhpcsComments::isInstruction($token->text)
+                    ? $token->pos === 0 || $text[$token->pos - 1] === "\n"
+                    : null;
                 continue;
             }
 

@@ -98,7 +98,7 @@ final class DocBlockLineTokens
 
         if ($text !== '') {
             // phpcs turns a `phpcs:ignore`-style line into a token of its own, not a description.
-            $this->push(preg_match('~^phpcs:~i', $text) === 1 ? 'phpcs' : 'string', $text);
+            $this->push(PhpcsComments::isInstruction($text) ? 'phpcs' : 'string', $text);
         }
 
         if ($closes) {

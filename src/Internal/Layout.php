@@ -242,9 +242,10 @@ final class Layout
     /** Whether a comment's text is a `phpcs:ignore` or `@codingStandardsIgnoreLine` instruction. */
     public static function ignoresLine(string $comment): bool
     {
-        $text = strtolower(ltrim($comment, " \t/#*"));
-
-        return str_starts_with($text, 'phpcs:ignore') || str_starts_with($text, '@codingstandardsignoreline');
+        return (
+            PhpcsComments::instruction($comment) === 'T_PHPCS_IGNORE'
+            || str_starts_with(strtolower(ltrim($comment, " \t/#*")), '@codingstandardsignoreline')
+        );
     }
 
     /** A token `Tokens::$emptyTokens` holds. */

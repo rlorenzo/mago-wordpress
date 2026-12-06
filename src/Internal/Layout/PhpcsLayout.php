@@ -6,6 +6,7 @@ namespace Rlorenzo\MagoWordPress\Internal\Layout;
 
 use Mago\Sdk\Syntax\SourceFile;
 use Rlorenzo\MagoWordPress\Internal\FileCache;
+use Rlorenzo\MagoWordPress\Internal\PhpcsComments;
 
 use function array_keys;
 use function array_pop;
@@ -721,39 +722,23 @@ final class PhpcsLayout
     private static function annotation(LayoutToken $token): void
     {
         $text = rtrim(ltrim($token->origContent ?? $token->content, " \t/*#"), " */\t\r\n");
-        $lower = strtolower($text);
-        if (!str_starts_with($lower, 'phpcs:') && !str_starts_with($lower, '@phpcs:')) {
+        $code = PhpcsComments::instruction($text);
+        if ($code === null) {
             return;
         }
 
-        if ($text[0] === '@') {
-            $text = substr($text, 1);
-            $lower = strtolower($text);
+        $token->code = $code;
+        if ($code !== 'T_PHPCS_SET') {
+            return;
         }
 
-        $dash = strpos($lower, ' --');
-        if ($dash !== false) {
-            $text = substr($text, 0, $dash);
-            $lower = strtolower($text);
-        }
-
-        if (str_starts_with($lower, 'phpcs:set')) {
-            $parts = explode(' ', substr($text, 10));
-            if (count($parts) >= 2 && count(explode('.', $parts[0])) >= 3) {
-                $token->sniffCode = array_shift($parts);
-                $token->sniffProperty = array_shift($parts);
-                $token->sniffPropertyValue = rtrim(implode(' ', $parts), " */\r\n");
-            }
-
-            $token->code = 'T_PHPCS_SET';
-        } elseif (str_starts_with($lower, 'phpcs:ignorefile')) {
-            $token->code = 'T_PHPCS_IGNORE_FILE';
-        } elseif (str_starts_with($lower, 'phpcs:disable')) {
-            $token->code = 'T_PHPCS_DISABLE';
-        } elseif (str_starts_with($lower, 'phpcs:enable')) {
-            $token->code = 'T_PHPCS_ENABLE';
-        } elseif (str_starts_with($lower, 'phpcs:ignore')) {
-            $token->code = 'T_PHPCS_IGNORE';
+        $text = ltrim($text, '@');
+        $dash = strpos($text, ' --');
+        $parts = explode(' ', substr($dash === false ? $text : substr($text, 0, $dash), 10));
+        if (count($parts) >= 2 && count(explode('.', $parts[0])) >= 3) {
+            $token->sniffCode = array_shift($parts);
+            $token->sniffProperty = array_shift($parts);
+            $token->sniffPropertyValue = rtrim(implode(' ', $parts), " */\r\n");
         }
     }
 

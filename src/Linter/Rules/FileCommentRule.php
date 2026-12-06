@@ -83,7 +83,15 @@ final class FileCommentRule implements Rule
         $start = PhpText::skipSpace($text, $open->end);
         $matched = [];
         // A phpcs annotation is a token of its own in phpcs, not a comment.
-        if (preg_match('~\G(?://|#(?!\[)|/\*(?!\*\s))(?!\s*@?phpcs:)~i', $text, $matched, 0, $start) === 1) {
+        if (
+            preg_match(
+                '~\G(?://|#(?!\[)|/\*(?!\*\s))(?!\s*(?:@?phpcs:|@mago-(?:expect|ignore)\b))~i',
+                $text,
+                $matched,
+                0,
+                $start,
+            ) === 1
+        ) {
             $this->add(
                 $context,
                 'You must use "/**" style comments for a file comment',
