@@ -529,4 +529,50 @@ final class CommentConversionTest extends TestCase
             foo(1); // @mago-expect analysis:invalid-argument
             PHP, $result['source']);
     }
+
+    public function testMessageCodesColonFormAndDroppedDocblockLines(): void
+    {
+        $source = <<<'PHP'
+            <?php
+            if ( 0 == $a ) { // phpcs:ignore Universal.Operators.StrictComparisons.LooseEqual
+            	_e( 'Hi' ); // phpcs:ignore: WordPress.Security.EscapeOutput.UnsafePrintingFunction
+            }
+            /**
+             * Summary.
+             *
+             * @phpcs:disable PHPCompatibility.FunctionNameRestrictions.NewMagicMethods.__unserializeFound
+             *
+             * @param array $data Data.
+             */
+            function f( $data ) {}
+            /**
+             * Summary.
+             *
+             * phpcs:ignore Generic.Files.LineLength.TooLong
+             */
+            function g() {}
+            PHP;
+
+        $result = CommentConversion::convert($source, [
+            [2, 'generic/strict-comparisons'],
+            [3, 'wordpress/escape-output'],
+        ]);
+
+        self::assertSame(<<<'PHP'
+            <?php
+            if ( 0 == $a ) { // @mago-expect lint:generic/strict-comparisons
+            	_e( 'Hi' ); // @mago-expect lint:wordpress/escape-output
+            }
+            /**
+             * Summary.
+             *
+             * @param array $data Data.
+             */
+            function f( $data ) {}
+            /**
+             * Summary.
+             */
+            function g() {}
+            PHP, $result['source']);
+    }
 }

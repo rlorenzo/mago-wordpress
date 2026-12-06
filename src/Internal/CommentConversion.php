@@ -276,7 +276,7 @@ final class CommentConversion
         foreach (PhpcsSuppressions::commentLines($source) as [$line, $piece, $before, $after, $doc]) {
             $text = rtrim(ltrim($piece, characters: " \t/*#"), characters: " */\t\r\n");
             $own = !$before && !$after;
-            if (preg_match('/^@?phpcs:(ignorefile|ignore|disable|enable)\b(.*)$/i', $text, $match) === 1) {
+            if (preg_match('/^@?phpcs:(ignorefile|ignore|disable|enable)\b:?(.*)$/i', $text, $match) === 1) {
                 $kind = strtolower($match[1]);
                 [$codes, $reason] = self::split($match[2]);
                 if ($kind === 'ignorefile') {
@@ -442,10 +442,40 @@ final class CommentConversion
             replacement: ' ?>',
             subject: rtrim(str_replace($piece, replace: '', subject: $text)),
         );
-        $state->lines[$line - 1] = preg_match('/^\s*(<\?php\s*\?>)?\s*$/', (string) $text) === 1
+        $docLine = preg_match('/^\s*\*(?!\/)/', (string) $state->lines[$line - 1]) === 1;
+        $state->lines[$line - 1] = preg_match('/^\s*(<\?php\s*\?>|\*)?\s*$/', (string) $text) === 1
             ? null
             : (string) $text;
+        if ($docLine && $state->lines[$line - 1] === null) {
+            self::closeUp($state, $line);
+        }
+
         $state->note($line, 'dropped', 'covers nothing');
+    }
+
+    /**
+     * After a docblock line is dropped: phpcs did not count it, so drop the blank line before it too
+     * when that would now be a second blank line or a blank last line.
+     */
+    private static function closeUp(self $state, int $line): void
+    {
+        $before = $line - 1;
+        while ($before > 1 && $state->lines[$before - 1] === null) {
+            $before--;
+        }
+
+        $after = $line + 1;
+        while ($after < count($state->lines) && $state->lines[$after - 1] === null) {
+            $after++;
+        }
+
+        $blank = '/^\s*\*\s*$/';
+        if (
+            preg_match($blank, (string) $state->lines[$before - 1]) === 1
+            && preg_match('/^\s*\*(?:\/|\s*$)/', (string) ($state->lines[$after - 1] ?? '')) === 1
+        ) {
+            $state->lines[$before - 1] = null;
+        }
     }
 
     /**
@@ -808,8 +838,9 @@ final class CommentConversion
             }
 
             foreach ($codes as $code) {
-                // A Mago core rule has no WPCS message codes, so only a sniff or broader code is known to cover it.
-                $message = str_starts_with($code, "{$sniff}.") && str_starts_with($rule, 'wordpress/');
+                // A Mago core rule (no `/` in its name) has no WPCS message codes, so only a sniff or broader
+                // code is known to cover it.
+                $message = str_starts_with($code, "{$sniff}.") && str_contains($rule, '/');
                 if ($code === $sniff || $message || str_starts_with($sniff, "{$code}.")) {
                     return true;
                 }
