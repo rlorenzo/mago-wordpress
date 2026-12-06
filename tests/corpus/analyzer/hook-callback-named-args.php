@@ -276,7 +276,6 @@ class MultipleSignatures {
 
     public static function init(): void {
         foreach (self::ACTIONS as $action) {
-            // @mago-expect analysis:less-specific-nested-argument-type
             add_action(callback: [self::class, $action], hook_name: 'action');
         }
     }
