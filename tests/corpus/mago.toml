@@ -15,3 +15,9 @@ workers = 1
 [analyzer]
 # Analyzer fixtures live in analyzer/; any issue without a `@mago-expect analysis:` fails the run.
 minimum-fail-level = "note"
+# Mago before 1.65 reports `[self::class, $action]`, `$action` being 'one'|'two', as a less specific
+# callable (MultipleSignatures in hook-callback*.php); 1.65 doesn't. A pragma would go unused on one of
+# them and fail the run, so the report is ignored here.
+ignore = [
+    { code = "less-specific-nested-argument-type", pattern = "string\\('one'\\)\\|string\\('two'\\)" },
+]
