@@ -9,7 +9,8 @@
 
 WordPress Coding Standards for [Mago](https://github.com/carthage-software/mago). This extension
 ports the WPCS lint sniffs to Mago's linter, so a plugin or theme lints faster than it does under
-phpcs.
+phpcs, and adds most of [phpstan-wordpress](https://github.com/szepeviktor/phpstan-wordpress)'s checks
+to `mago analyze` ([Static analysis](#static-analysis)).
 
 ## About 2× faster than phpcs on large plugins
 
@@ -123,7 +124,8 @@ The test suite's `assertWPError()` and `assertNotWPError()` narrow their argumen
 `shortcode_atts()` the defaults' keys, and `wp_parse_args()` array arguments merged over the defaults.
 
 Coming from PHPStan, `migrate` converts `phpstan.neon` too ([Migrating](docs/migrating.md#phpstan-configs)),
-or extend `wordpress-analyzer.mago.toml` by hand. The preset ignores what PHPStan reports only at
+or extend `wordpress-analyzer.mago.toml` by hand, and `convert-comments` turns `@phpstan-ignore`
+comments into `@mago-expect analysis:` pragmas. The preset ignores what PHPStan reports only at
 level 7 and above (`mixed`, nullable and partly wrong union types), grouped by level so you can tighten it,
 the checks that trust docblock types (as WordPress core's own PHPStan setup does), and the checks PHPStan
 doesn't make at all:
@@ -137,7 +139,9 @@ extends = [
 
 The rest of szepeviktor/phpstan-wordpress (the hook docblock's `@param` types against the arguments,
 `apply_filters()` typing, and `shortcode_atts()`/`wp_parse_args()` shapes it derives from known
-attributes, objects or query strings) is not ported yet.
+attributes, objects or query strings) is not ported yet. The first two need Mago's extension SDK to
+expose the call's docblock and resolve PHPDoc types
+([carthage-software/mago#2976](https://github.com/carthage-software/mago/issues/2976)).
 
 ## Docs
 
