@@ -1,0 +1,32 @@
+# mago-wordpress
+
+> WordPress Coding Standards (WPCS) for the Mago PHP linter, plus most of phpstan-wordpress's checks for `mago analyze`. A Composer dev dependency for WordPress plugins, themes and sites (PHP 8.1+). It replaces phpcs + WPCS and PHPStan + phpstan-wordpress, and converts their configs and ignore comments.
+
+## Setting up a project
+
+Work from the project root. Show the user each dry run's output, including the "not migrated" list, before writing.
+
+1. Look for a phpcs ruleset (`phpcs.xml`, `.phpcs.xml`, `phpcs.xml.dist`, `.phpcs.xml.dist`) and a PHPStan config (`phpstan.neon`, `.phpstan.neon`, or their `.dist` names).
+2. `composer require --dev carthage-software/mago rlorenzo/mago-wordpress`. Keep phpcs and PHPStan installed for now: `migrate` runs `vendor/bin/phpstan dump-parameters` to read the PHPStan config, which runs its bootstrap files.
+3. With either config: `vendor/bin/mago-wordpress migrate` (dry run), then `vendor/bin/mago-wordpress migrate --write`. It writes `mago.toml` and an `extra.mago-wordpress` block in `composer.json`; it won't replace an existing `mago.toml` without `--force`.
+4. Without one: create `mago.toml` with `extends = ["vendor/rlorenzo/mago-wordpress/wordpress-extra.mago.toml", "vendor/rlorenzo/mago-wordpress/wordpress-analyzer.mago.toml"]` (drop the second entry if the user doesn't want static analysis), and in `composer.json` set `extra.mago-wordpress.text-domains` (the plugin header's `Text Domain`) and `prefixes` (the project's function/class/hook prefix).
+5. `vendor/bin/mago-wordpress convert-comments` (dry run), then `--write`. It turns `phpcs:ignore`, `phpcs:disable` and `@phpstan-ignore*` comments into `@mago-expect` pragmas. When it says so, set `"honor-phpcs-comments": false` in `extra.mago-wordpress`.
+6. `vendor/bin/mago lint --reporting-format code-count` and `vendor/bin/mago analyze`. Report the counts; to accept what's left, baseline it (see Adopting, step 5) rather than fixing code the user didn't ask to change.
+7. Replace phpcs and PHPStan in CI, Composer scripts and hooks: `vendor/bin/mago lint --minimum-fail-level warning` (phpcs failed on warnings; `phpcs -n` is `--minimum-report-level error`) and `vendor/bin/mago analyze`. For formatting use `vendor/bin/mago-wordpress format` (`--check` in CI), never plain `mago format`, which breaks WordPress spacing.
+8. Ask before removing phpcs, WPCS, PHPStan or their config files.
+
+Rules: turn a `wordpress/*` rule off with `exclude-patterns` (keyed by WPCS sniff or message code) or change its level with `levels` (keyed by rule code), both under `extra.mago-wordpress` in `composer.json`; `[linter.rules]` in `mago.toml` rejects `wordpress/*` codes. Mago's own rules (`cyclomatic-complexity`, ...) are configured in `[linter.rules]`. The worker runs PHP inside the project, so only lint trusted code.
+
+## Docs
+
+- [README](https://raw.githubusercontent.com/rlorenzo/mago-wordpress/main/README.md): install, presets, configuration, static analysis
+- [Adopting](https://raw.githubusercontent.com/rlorenzo/mago-wordpress/main/docs/adopting.md): moving a phpcs project over step by step, with baseline, CI and hooks
+- [Migrating from phpcs and PHPStan](https://raw.githubusercontent.com/rlorenzo/mago-wordpress/main/docs/migrating.md): what `migrate` and `convert-comments` convert and what they can't
+- [Configuration](https://raw.githubusercontent.com/rlorenzo/mago-wordpress/main/docs/configuration.md): every `extra.mago-wordpress` setting, the `phpcs.xml` fallback, suppression comments
+- [Rules](https://raw.githubusercontent.com/rlorenzo/mago-wordpress/main/docs/rules.md): every rule with its WPCS sniff, level and autofix
+- [Formatting](https://raw.githubusercontent.com/rlorenzo/mago-wordpress/main/docs/formatting.md): the formatter preset and what differs from WPCS
+
+## Optional
+
+- [WPCS coverage](https://raw.githubusercontent.com/rlorenzo/mago-wordpress/main/docs/wpcs-coverage.md): which sniffs are ported and which aren't
+- [Benchmarks](https://raw.githubusercontent.com/rlorenzo/mago-wordpress/main/docs/benchmarks.md): speed against phpcs and PHPStan
