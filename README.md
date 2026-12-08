@@ -10,7 +10,19 @@
 WordPress Coding Standards for [Mago](https://github.com/carthage-software/mago). This extension
 ports the WPCS lint sniffs to Mago's linter, so a plugin or theme lints faster than it does under
 phpcs, and adds most of [phpstan-wordpress](https://github.com/szepeviktor/phpstan-wordpress)'s checks
-to `mago analyze` ([Static analysis](#static-analysis)).
+to `mago analyze` ([Static analysis](#static-analysis)). Coming from phpcs or PHPStan, one command
+converts your config ([Migrate](#migrate-from-phpcs-and-phpstan)).
+
+## Set up with an AI coding agent
+
+Paste this into Claude Code, Codex, Cursor or another agent, from your project's root:
+
+```text
+Set up mago-wordpress in this project, migrating any phpcs and PHPStan config.
+Follow https://raw.githubusercontent.com/rlorenzo/mago-wordpress/main/llms.txt
+```
+
+[`llms.txt`](llms.txt) lists the steps and links every doc as raw Markdown.
 
 ## About 2× faster than phpcs on large plugins
 
@@ -48,13 +60,6 @@ are off, and so are Mago's own rules that no WPCS sniff runs (`strict-types`, `n
 `cyclomatic-complexity` and the like), so a project that was clean under phpcs starts clean.
 All three include a WordPress formatter preset.
 
-Each rule reports at WPCS's level, and `mago lint` fails only on errors. phpcs also failed on
-warnings, so pass `--minimum-fail-level warning` to keep that. `phpcs -n` corresponds to
-`--minimum-report-level error`. See [Migrating](docs/migrating.md).
-
-Switching a project with phpcs in CI and a pre-commit hook: [Adopting](docs/adopting.md) walks
-through config, suppressions, baseline, CI, hooks and formatting.
-
 The worker runs as PHP inside your project and loads its Composer autoloader, like PHPUnit or
 PHPStan, so only lint projects you trust.
 
@@ -82,14 +87,30 @@ Settings go in `composer.json`:
 
 All settings: [Configuration](docs/configuration.md).
 
-## Migrate from phpcs
+## Migrate from phpcs and PHPStan
 
 ```sh
-vendor/bin/mago-wordpress migrate          # print the mago.toml and composer.json settings
-vendor/bin/mago-wordpress migrate --write  # save them
+vendor/bin/mago-wordpress migrate                   # print the mago.toml and composer.json settings
+vendor/bin/mago-wordpress migrate --write           # save them
+vendor/bin/mago-wordpress convert-comments --write  # phpcs:ignore and @phpstan-ignore to Mago pragmas
 ```
 
-It also lists anything it couldn't carry over. See [Migrating from phpcs](docs/migrating.md).
+`migrate` reads `phpcs.xml`, `phpstan.neon`, or both, from the current directory or a path you pass. The phpcs
+standard picks the lint preset; the PHPStan level picks which of the analyzer preset's ignores still
+apply, and `ignoreErrors` identifiers become `[analyzer] ignore` entries. It lists anything it couldn't
+carry over. Reading `phpstan.neon` needs PHPStan installed and runs the config's bootstrap files, so
+migrate only projects you trust.
+
+`convert-comments` rewrites `phpcs:ignore`/`phpcs:disable` and `@phpstan-ignore*` comments as
+`@mago-expect` pragmas, from the issues each one actually suppresses. Existing `phpcs:ignore`
+comments keep working until then, for this package's rules.
+
+Each rule reports at WPCS's level, and `mago lint` fails only on errors. phpcs also failed on
+warnings, so pass `--minimum-fail-level warning` to keep that. `phpcs -n` corresponds to
+`--minimum-report-level error`. PHPStan's `analyse` becomes `mago analyze`.
+
+Details: [Migrating from phpcs and PHPStan](docs/migrating.md). The whole switch, with baseline, CI,
+hooks and formatting: [Adopting](docs/adopting.md).
 
 ## Format
 
@@ -123,9 +144,8 @@ The test suite's `assertWPError()` and `assertNotWPError()` narrow their argumen
 `IXR_Server::output()` never returns. `esc_sql()` returns its argument's shape (a string for a string),
 `shortcode_atts()` the defaults' keys, and `wp_parse_args()` array arguments merged over the defaults.
 
-Coming from PHPStan, `migrate` converts `phpstan.neon` too ([Migrating](docs/migrating.md#phpstan-configs)),
-or extend `wordpress-analyzer.mago.toml` by hand, and `convert-comments` turns `@phpstan-ignore`
-comments into `@mago-expect analysis:` pragmas. The preset ignores what PHPStan reports only at
+Without a PHPStan config to [migrate](#migrate-from-phpcs-and-phpstan), extend
+`wordpress-analyzer.mago.toml` yourself. It ignores what PHPStan reports only at
 level 7 and above (`mixed`, nullable and partly wrong union types), grouped by level so you can tighten it,
 the checks that trust docblock types (as WordPress core's own PHPStan setup does), and the checks PHPStan
 doesn't make at all:
