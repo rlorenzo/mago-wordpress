@@ -4,10 +4,11 @@ The `extends` in [Install](../README.md#install) also sets Mago's formatter to t
 `WordPress-Core`: tabs, braces on the same line, `! $x`, spaces inside grouping parentheses
 `( $a + $b )`, aligned `=` and `=>`, argument and parameter lists kept broken where you broke them,
 a broken concatenation kept broken (one operand per line; joined, `'a' . 'b'` on one line is what
-`Generic.Strings.UnnecessaryStringConcat` reports), no line limit (`print-width = 1000`), `exit;` rather than `exit();`, a final `?>` kept, and no blank
-line added after `<?php`. Trailing commas in multi-line lists stay on: WordPress-Core requires one
-after the last item of a multi-line array. Override any of
-these under `[formatter]` in your own `mago.toml`.
+`Generic.Strings.UnnecessaryStringConcat` reports), no line limit (`print-width = 1000`), `exit;`
+rather than `exit();`, a final `?>` kept, no blank line added after `<?php`, and no blank lines added
+between consecutive constants, functions or classes (existing ones are kept). Trailing commas in
+multi-line lists stay on: WordPress-Core requires one after the last item of a multi-line array.
+Override any of these under `[formatter]` in your own `mago.toml`.
 
 ## Lint and format
 
