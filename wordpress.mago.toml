@@ -156,6 +156,9 @@ parentheses-in-exit-and-die = false
 # WordPress-Core asks for neither: templates keep a final `?>`, files don't gain a blank line after `<?php`.
 remove-trailing-close-tag = false
 empty-line-after-opening-tag = false
+# WordPress-Core has no blank-line sniff between symbols: keep consecutive `const` lines together (and aligned)
+# instead of splitting them; existing blank lines between functions and classes stay.
+empty-line-between-same-symbols = false
 # Keep `a || ( b && c )`: without the parentheses Generic.CodeAnalysis.RequireExplicitBooleanOperatorPrecedence
 # (generic/require-explicit-boolean-operator-precedence) reports the line.
 preserve-redundant-logical-binary-expression-parentheses = true

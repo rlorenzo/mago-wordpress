@@ -9,7 +9,6 @@ use function count;
 use function preg_split;
 use function rtrim;
 use function strlen;
-use function substr;
 
 /**
  * A docblock split into its tags the way phpcs 3 tokenizes one: a tag is the first
@@ -17,23 +16,26 @@ use function substr;
  * string, and the lines up to the next tag, with text on them, are its continuation strings.
  *
  * @internal
+ *
+ * @psalm-type Tag = array{
+ *     name: string,
+ *     offset: int,
+ *     content: ?string,
+ *     contentOffset: int,
+ *     continuation: list<array{text: string, indent: int, offset: int, spaceOffset: int, spaceLength: int}>,
+ *     spaceBeforeClose: bool,
+ * }
  */
 final class DocComment
 {
     private function __construct() {}
 
     /**
-     * @return list<array{
-     *     name: string,
-     *     offset: int,
-     *     content: ?string,
-     *     contentOffset: int,
-     *     continuation: list<array{text: string, indent: int, offset: int, spaceOffset: int, spaceLength: int}>,
-     *     spaceBeforeClose: bool,
-     * }>
+     * @return list<Tag>
      */
     public static function tags(string $docblock, int $base): array
     {
+        /** @var list<Tag> $tags */
         $tags = [];
         $lineStart = 0;
         $lines = preg_split('~(?<=\n)~', $docblock) ?: [];
