@@ -9,7 +9,6 @@ use Mago\Sdk\Syntax\Node;
 use Mago\Sdk\Syntax\NodeKind;
 use Mago\Sdk\Syntax\SourceFile;
 
-use function array_filter;
 use function array_map;
 use function in_array;
 
@@ -42,7 +41,9 @@ final class AssignmentStatement
         }
 
         $found = match ($node->kind) {
-            NodeKind::ExpressionStatement, NodeKind::Return => array_filter([self::expression($file, $node)]),
+            NodeKind::ExpressionStatement, NodeKind::Return => ($expression = self::expression($file, $node)) === null
+                ? []
+                : [$expression],
             NodeKind::Constant,
             NodeKind::Static,
             NodeKind::ClassLikeConstant,
