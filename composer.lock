@@ -8,16 +8,16 @@
     "packages": [
         {
             "name": "carthage-software/mago",
-            "version": "1.63.0",
+            "version": "1.74.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/carthage-software/mago.git",
-                "reference": "3d867d0b2f2745cc9091376eb3031a2c14455582"
+                "reference": "fa4a030836e3360129ff5bdac1a16cb843f01afa"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/carthage-software/mago/zipball/3d867d0b2f2745cc9091376eb3031a2c14455582",
-                "reference": "3d867d0b2f2745cc9091376eb3031a2c14455582",
+                "url": "https://api.github.com/repos/carthage-software/mago/zipball/fa4a030836e3360129ff5bdac1a16cb843f01afa",
+                "reference": "fa4a030836e3360129ff5bdac1a16cb843f01afa",
                 "shasum": ""
             },
             "require": {
@@ -60,7 +60,7 @@
             ],
             "support": {
                 "issues": "https://github.com/carthage-software/mago/issues",
-                "source": "https://github.com/carthage-software/mago/tree/1.63.0"
+                "source": "https://github.com/carthage-software/mago/tree/1.74.0"
             },
             "funding": [
                 {
@@ -68,8 +68,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-03T23:53:30+00:00",
-            "published-time": "2026-12-03T23:54:04+00:00"
+            "time": "2026-12-29T05:47:27+00:00"
         },
         {
             "name": "php-stubs/wordpress-stubs",
@@ -121,8 +120,7 @@
                 "issues": "https://github.com/php-stubs/wordpress-stubs/issues",
                 "source": "https://github.com/php-stubs/wordpress-stubs/tree/v7.1.2"
             },
-            "time": "2026-10-06T06:59:21+00:00",
-            "published-time": "2026-10-06T07:32:21+00:00"
+            "time": "2026-10-06T06:59:21+00:00"
         },
         {
             "name": "revolt/event-loop",
@@ -194,8 +192,7 @@
                 "issues": "https://github.com/revoltphp/event-loop/issues",
                 "source": "https://github.com/revoltphp/event-loop/tree/v1.1.0"
             },
-            "time": "2026-11-14T19:05:53+00:00",
-            "published-time": "2026-11-19T18:36:08+00:00"
+            "time": "2026-11-14T19:05:53+00:00"
         }
     ],
     "packages-dev": [
@@ -846,8 +843,7 @@
                     "type": "other"
                 }
             ],
-            "time": "2026-11-13T11:07:03+00:00",
-            "published-time": "2026-11-13T11:07:54+00:00"
+            "time": "2026-11-13T11:07:03+00:00"
         },
         {
             "name": "sebastian/cli-parser",
@@ -1868,5 +1864,5 @@
     "platform-overrides": {
         "php": "8.1.0"
     },
-    "plugin-api-version": "2.11.0"
+    "plugin-api-version": "2.9.0"
 }
